@@ -125,3 +125,30 @@
   :root[data-theme=kawaii] .miola-hero:before,
   :root[data-theme=kawaii] .miola-hero:after{height:32px;background-size:138px 32px}
 }
+
+
+/* Transparent hand-drawn illustrations for the three visual themes */
+.miola-decorations{z-index:1;overflow:hidden}
+.hero-illustration{position:absolute;display:block;height:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(73,49,43,.12))}
+:root[data-theme=cottagecore] .cottage-branch{width:clamp(150px,22vw,300px);left:1.5%;top:5%;transform:rotate(-8deg)}
+:root[data-theme=cottagecore] .cottage-spool{width:clamp(105px,15vw,190px);right:2%;bottom:3%;transform:rotate(5deg)}
+:root[data-theme=glassmorphism] .glass-vase{width:clamp(145px,22vw,285px);left:1%;bottom:0;filter:drop-shadow(0 14px 22px rgba(112,91,166,.2))}
+:root[data-theme=kawaii] .kawaii-bunny{width:clamp(125px,19vw,245px);left:1.5%;bottom:1%}
+:root[data-theme=kawaii] .kawaii-cat{width:clamp(135px,20vw,260px);right:1%;bottom:0}
+:root[data-theme=cottagecore] .miola-hero__grid,:root[data-theme=glassmorphism] .miola-hero__grid,:root[data-theme=kawaii] .miola-hero__grid{position:relative;z-index:2}
+@media(max-width:900px){
+ :root[data-theme=cottagecore] .cottage-branch{width:clamp(105px,23vw,170px);left:-2%;top:2%}
+ :root[data-theme=cottagecore] .cottage-spool{width:clamp(80px,17vw,125px);right:-1%;bottom:0}
+ :root[data-theme=glassmorphism] .glass-vase{width:clamp(105px,24vw,170px);left:-2%;bottom:0}
+ :root[data-theme=kawaii] .kawaii-bunny{width:clamp(95px,22vw,155px);left:-2%;bottom:0}
+ :root[data-theme=kawaii] .kawaii-cat{width:clamp(100px,23vw,165px);right:-2%;bottom:0}
+}
+@media(max-width:560px){
+ .hero-illustration{opacity:.92}
+ :root[data-theme=cottagecore] .cottage-branch{width:112px;left:-19px;top:0}
+ :root[data-theme=cottagecore] .cottage-spool{width:84px;right:-12px;bottom:0}
+ :root[data-theme=glassmorphism] .glass-vase{width:108px;left:-22px;bottom:-4px}
+ :root[data-theme=kawaii] .kawaii-bunny{width:100px;left:-18px;bottom:-3px}
+ :root[data-theme=kawaii] .kawaii-cat{width:112px;right:-20px;bottom:-4px}
+ .miola-hero__content{padding-inline:9px}
+}
