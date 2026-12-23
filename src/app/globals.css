@@ -449,3 +449,24 @@
 :root[data-theme=glassmorphism] .miola-hero__content{position:relative;z-index:3}
 :root[data-theme=glassmorphism] .miola-title-frame{background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.72);box-shadow:0 12px 32px rgba(98,80,151,.1),inset 0 1px rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 @media(max-width:560px){:root[data-theme=cottagecore] .miola-hero:after{height:20px;background-size:180px 48px}}
+
+
+/* Real CC0 material scans supplied for the MiOla tactile theme surfaces. */
+:root[data-theme=cottagecore] .miola-hero{
+ background-image:linear-gradient(110deg,rgba(255,251,242,.26),rgba(177,133,97,.08)),url("/textures/paper-fiber.webp"),url("/textures/fabric-soft.webp"),radial-gradient(ellipse at 48% 45%,#fff8ed 0%,#f1dfca 64%,#e4ceb7 100%);
+ background-size:auto,256px 256px,256px 256px,cover;
+ background-repeat:repeat,repeat,repeat,no-repeat;
+ background-blend-mode:soft-light,multiply,soft-light,normal;
+}
+:root[data-theme=cottagecore] .miola-hero:before{
+ background-image:url("/textures/fabric-soft.webp"),url("/decor/paper-fibers.svg");
+ background-size:256px 256px,220px 220px;opacity:.2;mix-blend-mode:multiply;
+}
+:root[data-theme=glassmorphism] .miola-hero:before{
+ background-image:url("/textures/fabric-woven.webp"),url("/decor/paper-fibers.svg");
+ background-size:256px 256px,256px 256px;opacity:.12;mix-blend-mode:soft-light;
+}
+:root[data-theme=kawaii] .miola-hero:before{
+ background-image:url("/textures/fabric-soft.webp"),url("/decor/paper-fibers.svg");
+ background-size:256px 256px,220px 220px;opacity:.13;mix-blend-mode:multiply;
+}
