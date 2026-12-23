@@ -537,3 +537,34 @@
  :root[data-theme=kawaii] body{background-size:auto,320px 320px}
  :root[data-theme=kawaii] .miola-hero{background-size:auto,320px 320px}
 }
+
+
+/* Original user-supplied raster texture accents (optimized WebP tiles). */
+:root[data-theme=glassmorphism] .miola-hero:before{
+  background-image:
+    radial-gradient(ellipse at 18% 24%,rgba(255,255,255,.32),transparent 48%),
+    url("/textures/glass-bubbles.webp"),
+    url("/textures/glassmorphism-surface.svg");
+  background-size:cover,192px 192px,512px 512px;
+  background-repeat:no-repeat,repeat,repeat;
+  opacity:.58;
+  mix-blend-mode:screen;
+}
+:root[data-theme=kawaii] .miola-hero{
+  background-image:
+    linear-gradient(rgba(255,245,248,.68),rgba(255,240,245,.68)),
+    url("/textures/kawaii-gingham-lace.webp");
+  background-size:cover,256px 256px;
+  background-repeat:no-repeat,repeat;
+}
+:root[data-theme=kawaii] body{
+  background-image:
+    linear-gradient(rgba(255,249,250,.78),rgba(255,249,250,.78)),
+    url("/textures/kawaii-gingham-lace.webp");
+  background-size:cover,320px 320px;
+  background-repeat:no-repeat,repeat;
+}
+@media(max-width:560px){
+  :root[data-theme=glassmorphism] .miola-hero:before{background-size:cover,160px 160px,320px 320px}
+  :root[data-theme=kawaii] .miola-hero{background-size:cover,192px 192px}
+}
