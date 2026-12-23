@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".035 .42" numOctaves="3" seed="17" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .13"/></feComponentTransfer></filter>
+<filter id="fibers"><feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="2" seed="8" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .08"/></feComponentTransfer></filter>
+<rect width="220" height="220" fill="#bba58f" filter="url(#grain)" opacity=".45"/>
+<rect width="220" height="220" fill="#88745f" filter="url(#fibers)" opacity=".28"/>
+<g fill="#8e7258" opacity=".13"><circle cx="17" cy="31" r=".8"/><circle cx="73" cy="18" r=".6"/><circle cx="151" cy="44" r=".7"/><circle cx="194" cy="92" r=".8"/><circle cx="38" cy="137" r=".7"/><circle cx="118" cy="174" r=".8"/><circle cx="205" cy="199" r=".6"/></g>
+</svg>
