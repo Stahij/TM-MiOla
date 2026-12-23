@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Theme = "cottagecore" | "glass" | "kawaii";
@@ -24,7 +25,7 @@ export default function Home() {
     <main className={`store theme-${theme}`}>
       <div className="announcement">Авторские изделия ручной работы · Создано с вниманием к деталям</div>
       <header className="header shell">
-        <a className="brand" href="/" aria-label="ТМ MiOla — главная"><span className="brand-mark">M</span><span><strong>ТМ MiOla</strong><small>handmade boutique</small></span></a>
+        <Link className="brand" href="/" aria-label="ТМ MiOla — главная"><span className="brand-mark">M</span><span><strong>ТМ MiOla</strong><small>handmade boutique</small></span></Link>
         <nav className="main-nav" aria-label="Основная навигация"><a href="#collection">Коллекция</a><a href="#about">О мастерской</a><a href="#contacts">Контакты</a></nav>
         <div className="header-actions"><a className="login-link" href="/account">Войти</a><a className="bag-link" href="/cart" aria-label="Корзина">Корзина <span>0</span></a></div>
       </header>
