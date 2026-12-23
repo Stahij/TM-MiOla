@@ -5,3 +5,42 @@
 .miola-catalog{padding:58px 0 80px}.miola-catalog__heading{text-align:center}.miola-catalog__heading h2{font:42px var(--font-serif);font-weight:500;margin:8px 0 30px}.miola-catalog__toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:22px 0 26px}.miola-filters{display:flex;flex-wrap:wrap;gap:8px}.filter-pill{border:1px solid var(--card-border);border-radius:30px;background:var(--pill);color:var(--text-secondary);padding:9px 14px;font-size:11px}.filter-pill.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}.miola-catalog__toolbar select{border:1px solid var(--card-border);border-radius:20px;padding:9px 14px;background:var(--bg-surface);color:var(--text-primary)}.miola-empty-state{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;background:var(--bg-surface);border:1px solid var(--card-border);border-radius:var(--card-radius);box-shadow:var(--shadow)}.miola-empty-state>span{font-size:34px;color:var(--accent)}.miola-empty-state h3{font:28px var(--font-serif);font-weight:500;margin:14px 0 8px}.miola-empty-state p{max-width:520px;color:var(--text-muted);font:15px/1.7 var(--font-serif)}.miola-empty-state a{color:var(--text-accent);font-size:12px;border-bottom:1px solid}.miola-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.miola-product-card{display:grid;grid-template-columns:42% 1fr;gap:13px;padding:12px;background:var(--bg-card);border:1px solid var(--card-border);border-radius:var(--card-radius);box-shadow:var(--shadow);min-width:0}.miola-product-card__media{position:relative;min-height:145px;overflow:hidden;border-radius:calc(var(--card-radius) - 5px);background:var(--bg-page)}.miola-product-card__media img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.product-no-image{height:100%;min-height:145px;display:grid;place-items:center;color:var(--text-muted);font:italic 13px var(--font-serif)}.product-badge{position:absolute;top:7px;left:7px;padding:5px 8px;border-radius:20px;background:#8d9b6e;color:white;font-size:9px}.product-badge.order{background:#c97d63}.miola-product-card__body{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}.miola-product-card__body small{color:var(--text-muted);font-size:10px}.miola-product-card__body h3{font:17px var(--font-serif);margin:0}.miola-product-card__body p{font-size:10px;line-height:1.4;color:var(--text-muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.miola-product-card__body strong{margin-top:auto;font-size:14px}.miola-product-card__body button{border:0;border-radius:20px;background:var(--accent);color:var(--accent-text);padding:8px 12px;font-size:10px}.miola-product-card__body button:disabled{opacity:.5;cursor:not-allowed}.miola-about{padding:55px 0 65px;border-top:1px solid var(--card-border)}.miola-about h2{font:38px/1.15 var(--font-serif);font-weight:400}.miola-about h2 em{color:var(--text-accent)}.miola-about>p:last-child{max-width:620px;color:var(--text-muted);line-height:1.7}.miola-footer{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:25px 0;border-top:1px solid var(--card-border);font-size:12px}.miola-footer span{color:var(--text-muted)}.catalog-loading{padding:60px 0;text-align:center;color:var(--text-muted)}
 @media(max-width:900px){.miola-nav{display:none}.miola-burger{display:block}.miola-header__inner{height:68px}.miola-hero__grid{grid-template-columns:1fr;gap:28px}.miola-showcase{max-width:620px;width:100%;margin:auto}.showcase-placeholder{min-height:155px}.miola-theme-bar__inner{align-items:flex-start;flex-direction:column;padding:14px 0}.miola-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.miola-container{width:calc(100% - 28px)}.miola-logo{min-width:0}.miola-logo small{font-size:10px}.miola-logo strong{font-size:25px}.miola-header__actions{gap:14px}.miola-hero{padding:30px 0 38px}.miola-title-frame h1{font-size:39px}.miola-script{font-size:48px}.miola-hero__subtitle{font-size:14px}.miola-showcase{gap:8px;padding:8px}.showcase-placeholder{min-height:125px;padding:8px;font-size:12px;border-width:5px}.branch{font-size:70px}.miola-catalog{padding:38px 0 55px}.miola-catalog__heading h2{font-size:32px}.miola-catalog__toolbar{align-items:stretch;flex-direction:column}.miola-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.filter-pill{white-space:nowrap}.miola-catalog__toolbar select{align-self:flex-end}.miola-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.miola-product-card{grid-template-columns:1fr;padding:8px;gap:8px}.miola-product-card__media{min-height:135px}.product-no-image{min-height:135px}.miola-product-card__body h3{font-size:15px}.miola-product-card__body p{font-size:9px}.miola-product-card__body button{width:100%;padding:8px 4px}.miola-about h2{font-size:29px}.miola-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Brand and bespoke editorial controls */
+.miola-logo strong{font-family:var(--font-script);font-style:italic;letter-spacing:.015em}
+.miola-script{font-family:var(--font-script);font-style:italic;letter-spacing:-.035em}
+.miola-btn-primary,.miola-btn-secondary,.miola-product-card__body button,
+.theme-pill,.filter-pill,.miola-catalog__toolbar select{
+  border-radius:3px 13px 3px 13px;
+  transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+.miola-btn-primary,.miola-btn-secondary{
+  min-height:48px;padding:13px 23px;font-family:var(--font-serif);
+  font-size:13px;letter-spacing:.025em;border:1px solid var(--accent);
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--accent) 24%,transparent);
+}
+.miola-btn-primary{background:var(--accent);color:var(--accent-text)}
+.miola-btn-secondary{background:transparent;color:var(--text-accent)}
+.miola-btn-primary:hover,.miola-btn-secondary:hover,.miola-product-card__body button:hover{
+  transform:translate(-2px,-2px);box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 28%,transparent)
+}
+.theme-pill{border:1px solid var(--card-border);padding:9px 13px;background:transparent}
+.theme-pill.active{border-color:var(--accent);box-shadow:2px 2px 0 color-mix(in srgb,var(--accent) 24%,transparent)}
+.filter-pill{border:1px solid var(--card-border);padding:9px 15px;background:transparent}
+.filter-pill.active{border-color:var(--accent);box-shadow:2px 2px 0 color-mix(in srgb,var(--accent) 25%,transparent)}
+.miola-product-card__body button{
+  padding:10px 14px;border:1px solid var(--accent);background:transparent;
+  color:var(--text-accent);font:12px var(--font-serif);letter-spacing:.02em
+}
+.miola-product-card__body button:hover{background:var(--accent);color:var(--accent-text)}
+.miola-catalog__toolbar select{border:1px solid var(--card-border);padding:10px 15px}
+.miola-showcase{border-radius:3px 22px 3px 22px}
+.showcase-placeholder{border-radius:2px 15px 2px 15px}
+.miola-empty-state{border-radius:3px 22px 3px 22px}
+.miola-footer{margin-top:34px}
+.miola-footer strong{font:italic 22px var(--font-script);color:var(--text-accent)}
+@media(max-width:560px){
+ .miola-btn-primary,.miola-btn-secondary{min-height:44px;padding:11px 15px;font-size:11px}
+ .theme-pill{padding:7px 10px}
+}
