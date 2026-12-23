@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="g" x2="1" y2="1"><stop stop-color="#f8e9ff"/><stop offset=".48" stop-color="#e8f7ff"/><stop offset="1" stop-color="#fbe5f2"/></linearGradient>
+ <linearGradient id="v" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#b9c8f4" stop-opacity="0"/></linearGradient>
+ <radialGradient id="b"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".72" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#a8b8ed" stop-opacity=".48"/></radialGradient>
+ <pattern id="lines" width="42" height="42" patternUnits="userSpaceOnUse"><rect width="18" height="42" fill="url(#v)" opacity=".22"/></pattern>
+ <pattern id="blossoms" width="170" height="170" patternUnits="userSpaceOnUse" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"><path d="M85 36c12 12 12 24 0 32-12-8-12-20 0-32Zm0 66c-12-12-12-24 0-32 12 8 12 20 0 32Zm-33-33c12-12 24-12 32 0-8 12-20 12-32 0Zm66 0c-12 12-24 12-32 0 8-12 20-12 32 0Z"/><circle cx="85" cy="69" r="5" fill="#fff" stroke="none"/></pattern>
+</defs>
+<rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#lines)"/><rect width="512" height="512" fill="url(#blossoms)"/>
+<g fill="url(#b)" stroke="#fff" stroke-opacity=".72" stroke-width="2"><circle cx="72" cy="92" r="25"/><circle cx="214" cy="45" r="9"/><circle cx="390" cy="116" r="39"/><circle cx="302" cy="270" r="17"/><circle cx="90" cy="370" r="12"/><circle cx="435" cy="420" r="27"/><circle cx="236" cy="454" r="8"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"><path d="M58 77l-8-9m8 9 10-8M378 100l-9-11m9 11 11-10M423 405l-9-12m9 12 12-11"/></g>
+</svg>

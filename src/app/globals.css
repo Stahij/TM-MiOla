@@ -470,3 +470,70 @@
  background-image:url("/textures/fabric-soft.webp"),url("/decor/paper-fibers.svg");
  background-size:256px 256px,220px 220px;opacity:.13;mix-blend-mode:multiply;
 }
+
+/* User-provided Glassmorphism and Kawaii texture direction, rendered as lightweight repeatable vector surfaces. */
+:root[data-theme=glassmorphism] body{
+ background-color:#eee9fb;
+ background-image:linear-gradient(rgba(245,241,255,.38),rgba(238,247,255,.38)),url("/textures/glassmorphism-surface.svg");
+ background-size:auto,512px 512px;
+}
+:root[data-theme=glassmorphism] .miola-hero{
+ background-image:linear-gradient(120deg,rgba(224,195,252,.54),rgba(212,228,252,.42)),url("/textures/glassmorphism-surface.svg");
+ background-size:cover,512px 512px;
+ background-repeat:no-repeat,repeat;
+}
+:root[data-theme=glassmorphism] .miola-hero:before{
+ background-image:radial-gradient(ellipse at 18% 24%,rgba(255,255,255,.32),transparent 48%),url("/textures/glassmorphism-surface.svg");
+ background-size:cover,512px 512px;
+ background-repeat:no-repeat,repeat;
+ opacity:.52;
+ mix-blend-mode:screen;
+}
+:root[data-theme=glassmorphism] .miola-showcase,
+:root[data-theme=glassmorphism] .miola-empty-state,
+:root[data-theme=glassmorphism] .miola-product-card{
+ background-color:rgba(255,255,255,.48);
+ background-image:linear-gradient(135deg,rgba(255,255,255,.48),rgba(221,226,255,.18)),url("/textures/glassmorphism-surface.svg");
+ background-size:cover,256px 256px;
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+}
+:root[data-theme=kawaii] body{
+ background-color:#fff3f6;
+ background-image:linear-gradient(rgba(255,249,250,.72),rgba(255,249,250,.72)),url("/textures/kawaii-gingham-lace.svg");
+ background-size:auto,512px 512px;
+}
+:root[data-theme=kawaii] .miola-hero{
+ background-color:#fff0f5;
+ background-image:linear-gradient(rgba(255,245,248,.72),rgba(255,240,245,.72)),url("/textures/kawaii-gingham-lace.svg");
+ background-size:auto,512px 512px;
+ background-repeat:repeat;
+}
+:root[data-theme=kawaii] .miola-hero:before{
+ inset:0;
+ height:auto;
+ background-image:url("/textures/kawaii-sewing-pattern.svg"),url("/decor/lace-trim.svg");
+ background-size:256px 256px,180px 42px;
+ background-repeat:repeat,repeat-x;
+ background-position:center top,left top;
+ opacity:.34;
+ mix-blend-mode:multiply;
+}
+:root[data-theme=kawaii] .miola-product-card,
+:root[data-theme=kawaii] .miola-empty-state{
+ background-color:#fffaf7;
+ background-image:linear-gradient(rgba(255,250,247,.78),rgba(255,250,247,.78)),url("/textures/kawaii-quilt.svg");
+ background-size:auto,256px 256px;
+}
+:root[data-theme=kawaii] .miola-about{
+ background-image:url("/textures/kawaii-sewing-pattern.svg");
+ background-size:256px 256px;
+ background-repeat:repeat;
+ background-blend-mode:soft-light;
+}
+@media(max-width:560px){
+ :root[data-theme=glassmorphism] body{background-size:auto,320px 320px}
+ :root[data-theme=glassmorphism] .miola-hero{background-size:cover,320px 320px}
+ :root[data-theme=kawaii] body{background-size:auto,320px 320px}
+ :root[data-theme=kawaii] .miola-hero{background-size:auto,320px 320px}
+}

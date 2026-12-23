@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <pattern id="check" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#fff8f5"/><rect width="32" height="32" fill="#efb8c5" opacity=".78"/><rect x="32" y="32" width="32" height="32" fill="#efb8c5" opacity=".78"/><path d="M32 0v64M0 32h64" stroke="#fff" stroke-width="3" opacity=".65"/></pattern>
+ <pattern id="hearts" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M28 28c-12-14-31 2-17 17l17 17 17-17c14-15-5-31-17-17Z" fill="#f4c5ce" stroke="#df9eaf" stroke-width="2"/><path d="M93 88c-7-8-18 1-10 10l10 10 10-10c8-9-3-18-10-10Z" fill="#fff0e9" stroke="#dfb7a5" stroke-width="2"/></pattern>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.4" fill="#d8b8ad"/></pattern>
+</defs>
+<rect width="512" height="512" fill="url(#check)"/><rect width="512" height="512" fill="url(#hearts)" opacity=".56"/>
+<g fill="none" stroke="#fffaf2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M0 128H512M0 384H512M128 0V512M384 0V512"/></g>
+<g fill="none" stroke="#d8bfae" stroke-width="1.5" opacity=".7"><path d="M0 119H512M0 137H512M0 375H512M0 393H512M119 0V512M137 0V512M375 0V512M393 0V512"/></g>
+<rect width="512" height="512" fill="url(#dots)" opacity=".5"/>
+</svg>
