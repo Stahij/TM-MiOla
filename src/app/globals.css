@@ -250,3 +250,87 @@
  :root[data-theme=kawaii] .kawaii-bunny{width:108px;left:-26px;bottom:-4px}
  :root[data-theme=kawaii] .kawaii-cat{width:118px;right:-29px;bottom:-4px}
 }
+
+/* Tactile editorial finish: layered paper tooth, woven linen and printed ink */
+.miola-hero{isolation:isolate;background-size:cover}
+.miola-hero:before{pointer-events:none}
+:root[data-theme=cottagecore] .miola-hero{
+ background-image:
+  linear-gradient(115deg,rgba(255,250,240,.25),rgba(167,121,83,.08)),
+  url("/decor/paper-texture.svg"),
+  radial-gradient(ellipse at 48% 48%,#fff8ed 0%,#f3e5d3 58%,#e9d7c2 100%);
+ background-size:auto,256px 256px,cover;
+ background-blend-mode:soft-light,multiply,normal;
+}
+:root[data-theme=cottagecore] .miola-hero:before{
+ inset:0;
+ background-image:url("/decor/paper-fibers.svg"),url("/decor/linen-grain.svg");
+ background-size:256px 256px,256px 256px;
+ background-repeat:repeat;
+ opacity:.54;
+ mix-blend-mode:multiply;
+}
+:root[data-theme=cottagecore] .miola-showcase{
+ background:rgba(255,249,238,.42);
+ border:1px solid rgba(255,255,255,.58);
+ box-shadow:0 16px 36px rgba(95,65,43,.10),inset 0 1px rgba(255,255,255,.72);
+}
+:root[data-theme=cottagecore] .showcase-placeholder{
+ background:
+  linear-gradient(135deg,rgba(255,255,255,.2),rgba(146,104,73,.08)),
+  url("/decor/paper-fibers.svg"),
+  radial-gradient(ellipse at 50% 35%,#f7e5d8 0%,#e7cdb9 72%,#d8bca5 100%);
+ background-size:auto,160px 160px,cover;
+ background-blend-mode:soft-light,multiply,normal;
+ border-color:#fff9ef;
+ box-shadow:0 9px 20px rgba(83,56,39,.17),inset 0 1px 5px rgba(255,255,255,.75);
+}
+:root[data-theme=glassmorphism] .miola-hero:before{
+ background-image:url("/decor/linen-grain.svg"),url("/decor/paper-fibers.svg");
+ background-size:220px 220px,256px 256px;
+ opacity:.22;
+ mix-blend-mode:soft-light;
+}
+:root[data-theme=glassmorphism] .showcase-placeholder{
+ background:
+  linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.12)),
+  radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.72),transparent 65%);
+ border:1px solid rgba(255,255,255,.84);
+ box-shadow:0 14px 30px rgba(79,62,133,.14),inset 0 1px 0 rgba(255,255,255,.95);
+ -webkit-backdrop-filter:blur(12px);
+ backdrop-filter:blur(12px);
+}
+:root[data-theme=kawaii] .miola-hero{
+ background-image:
+  url("/decor/paper-fibers.svg"),
+  linear-gradient(135deg,#fff8fa 0%,#ffeaf1 54%,#fff1f5 100%);
+ background-size:256px 256px,cover;
+ background-blend-mode:multiply,normal;
+}
+:root[data-theme=kawaii] .miola-hero:before{
+ inset:0;
+ height:auto;
+ background-image:url("/decor/linen-grain.svg");
+ background-size:220px 220px;
+ opacity:.16;
+ mix-blend-mode:multiply;
+}
+:root[data-theme=kawaii] .showcase-placeholder{
+ background:
+  url("/decor/paper-fibers.svg"),
+  linear-gradient(145deg,#fff9f8,#f4d9df 70%,#eecbd5);
+ background-size:180px 180px,cover;
+ background-blend-mode:multiply,normal;
+ border:6px solid rgba(255,255,255,.96);
+ box-shadow:0 9px 20px rgba(193,105,137,.16),inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.hero-illustration{filter:drop-shadow(0 14px 20px rgba(73,49,43,.20))}
+.miola-hero__content{max-width:410px}
+.miola-hero__subtitle{max-width:300px}
+@media(max-width:900px){
+ .miola-hero__content{max-width:360px}
+}
+@media(max-width:560px){
+ .miola-hero__content{max-width:330px}
+ :root[data-theme=cottagecore] .miola-hero:before{opacity:.38}
+}
