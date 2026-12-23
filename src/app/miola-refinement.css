@@ -1,0 +1,50 @@
+/* Focused visual corrections from mobile and desktop review. */
+.miola-header__inner{position:relative}
+.miola-logo{min-width:76px;width:76px;height:58px;justify-content:center}
+.miola-logo small,.miola-logo strong,.miola-footer__brand strong{display:none}
+.miola-brand-art{display:block;width:74px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(70,48,40,.12))}
+.miola-footer__brand{display:flex;align-items:center;justify-content:center;min-width:110px;min-height:74px}
+.miola-footer__brand img{width:104px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(70,48,40,.12))}
+.miola-theme-bar{position:fixed;z-index:60;top:88px;right:18px;border:0;background:transparent;pointer-events:none}
+.miola-theme-bar__inner{width:auto;min-height:0;padding:0;display:block}
+.miola-theme-bar__inner>span{display:none}
+.miola-theme-palette{position:relative;pointer-events:auto}
+.miola-theme-palette summary{list-style:none;display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--card-border);border-radius:9px 18px 9px 18px;background:var(--bg-card);color:var(--text-accent);box-shadow:0 5px 14px rgba(65,43,37,.14);cursor:pointer;font-size:24px}
+.miola-theme-palette summary::-webkit-details-marker{display:none}
+.miola-theme-palette[open] summary{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.miola-theme-pills{position:absolute;right:0;top:56px;display:grid;gap:7px;width:min(260px,calc(100vw - 36px));padding:10px;border:1px solid var(--card-border);border-radius:12px 22px 12px 22px;background:var(--bg-surface);box-shadow:0 12px 30px rgba(48,35,54,.18)}
+.theme-pill{justify-content:flex-start;width:100%;min-height:42px;padding:9px 11px;border-radius:8px 15px 8px 15px;background:var(--bg-card);font-size:11px}
+.theme-pill.active{background:var(--bg-card);border-color:var(--accent)}
+/* Lace must read as fabric, not as a thin repeating outline. Remove the improvised trims. */
+:root[data-theme=cottagecore] .miola-hero:after,
+:root[data-theme=kawaii] .miola-hero:after{content:none!important;display:none!important}
+:root[data-theme=kawaii] .miola-hero:before{height:auto;background-image:url("/textures/fabric-soft.webp"),url("/decor/paper-fibers.svg");background-size:220px 220px,220px 220px;opacity:.12;mix-blend-mode:multiply}
+:root[data-theme=cottagecore] .miola-hero:after{background:none}
+/* Distinguish interactive controls from display cards: tactile buttons, quiet framed cards. */
+.miola-btn-primary,.miola-btn-secondary,.miola-product-card__body button{border-radius:999px 999px 999px 8px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 22%,transparent)}
+.miola-btn-primary{border:0}
+.miola-btn-secondary{border:1px solid var(--accent);background:transparent}
+.miola-showcase{border:1px solid color-mix(in srgb,var(--card-border) 75%,transparent);border-radius:5px 24px 5px 24px;box-shadow:0 12px 28px rgba(68,44,36,.07)}
+.showcase-placeholder{border:1px solid var(--card-border);border-radius:4px 18px 4px 18px;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--bg-card) 65%,transparent),0 6px 14px rgba(68,44,36,.08)}
+:root[data-theme=glassmorphism] .showcase-placeholder{border:1px solid rgba(255,255,255,.9);border-radius:7px 22px 7px 22px}
+:root[data-theme=kawaii] .showcase-placeholder{border:1px solid #fff;border-radius:20px 28px 20px 28px}
+:root[data-theme=cottagecore] .showcase-placeholder{border:1px solid #fff8ec;border-radius:4px 18px 4px 18px}
+/* Keep the botanical illustration outside the headline's text-safe area. */
+:root[data-theme=cottagecore] .cottage-branch{width:clamp(190px,24vw,330px);left:-8%;top:-9%;transform:rotate(-23deg)}
+:root[data-theme=cottagecore] .miola-hero__content{z-index:4}
+:root[data-theme=cottagecore] .miola-title-frame{position:relative;z-index:5}
+@media(min-width:901px){:root[data-theme=cottagecore] .cottage-branch{left:-10%;top:-12%;width:clamp(250px,26vw,360px)}}
+@media(max-width:900px){.miola-theme-bar{top:78px;right:12px}.miola-theme-palette summary{width:44px;height:44px}.miola-theme-pills{top:51px}.miola-header__inner{padding-right:56px}}
+@media(max-width:560px){
+ .miola-theme-bar{top:76px;right:9px}
+ .miola-theme-palette summary{width:40px;height:40px;font-size:21px}
+ .miola-theme-pills{top:47px}
+ .miola-logo{width:58px;min-width:58px;height:50px}
+ .miola-brand-art{width:56px;height:46px}
+ .miola-header__inner{padding-right:48px}
+ .miola-filters{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+ .filter-pill{scroll-snap-align:start;flex:0 0 auto}
+ .miola-catalog__toolbar{min-width:0}
+ .miola-footer__brand{min-height:58px}
+ .miola-footer__brand img{width:82px;height:56px}
+}
