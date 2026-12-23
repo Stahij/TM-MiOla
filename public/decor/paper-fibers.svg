@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+ <filter id="paperGrain" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="4" seed="11" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="table" tableValues="0 .19"/></feComponentTransfer>
+ </filter>
+ <filter id="paperCloud" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="31" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="table" tableValues="0 .10"/></feComponentTransfer>
+ </filter>
+ <pattern id="flecks" width="64" height="64" patternUnits="userSpaceOnUse">
+  <circle cx="8" cy="13" r=".65" fill="#98775c" opacity=".28"/>
+  <circle cx="39" cy="31" r=".5" fill="#98775c" opacity=".2"/>
+  <circle cx="54" cy="57" r=".7" fill="#fff" opacity=".65"/>
+  <path d="M17 48l5 -1 M46 8l4 1 M4 58l3 -1" stroke="#98775c" stroke-width=".55" opacity=".2"/>
+ </pattern>
+</defs>
+<rect width="256" height="256" fill="#b89c7e" opacity=".035"/>
+<rect width="256" height="256" filter="url(#paperCloud)" opacity=".65"/>
+<rect width="256" height="256" filter="url(#paperGrain)" opacity=".6"/>
+<rect width="256" height="256" fill="url(#flecks)"/>
+</svg>
