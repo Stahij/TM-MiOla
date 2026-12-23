@@ -44,3 +44,84 @@
  .miola-btn-primary,.miola-btn-secondary{min-height:44px;padding:11px 15px;font-size:11px}
  .theme-pill{padding:7px 10px}
 }
+
+
+/* Theme-specific Hero surface treatments */
+.miola-hero{position:relative;isolation:isolate;overflow:hidden}
+.miola-hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+:root[data-theme=cottagecore] .miola-hero{
+  background-color:#F5EBE0;
+  background-image:radial-gradient(ellipse at center,rgba(255,255,255,.18) 0%,rgba(117,78,52,.08) 72%,rgba(91,59,39,.19) 100%);
+}
+:root[data-theme=cottagecore] .miola-hero:before{
+  inset:0;
+  background-image:url("/decor/paper-texture.svg");
+  background-repeat:repeat;
+  opacity:.35;
+  mix-blend-mode:multiply;
+}
+:root[data-theme=glassmorphism] .miola-hero{
+  background-color:#e9defb;
+  background-image:
+    radial-gradient(ellipse at 18% 24%,rgba(224,195,252,.95) 0%,rgba(224,195,252,0) 48%),
+    radial-gradient(ellipse at 82% 28%,rgba(142,197,252,.9) 0%,rgba(142,197,252,0) 50%),
+    radial-gradient(ellipse at 56% 88%,rgba(251,194,235,.9) 0%,rgba(251,194,235,0) 48%);
+}
+:root[data-theme=glassmorphism] .miola-title-frame{
+  position:relative;
+  background:rgba(255,255,255,.45);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:24px;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  box-shadow:0 14px 38px rgba(82,65,130,.12);
+}
+:root[data-theme=kawaii] .miola-hero{
+  background-color:#FFF0F5;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,240,245,.12));
+  padding-top:78px;
+  padding-bottom:88px;
+}
+:root[data-theme=kawaii] .miola-hero:before{
+  inset:0 0 auto 0;
+  height:42px;
+  background-image:url("/decor/lace-trim.svg");
+  background-repeat:repeat-x;
+  background-position:top left;
+  background-size:180px 42px;
+  opacity:.95;
+  z-index:1;
+}
+:root[data-theme=kawaii] .miola-hero:after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  left:0;right:0;bottom:0;height:42px;
+  background-image:url("/decor/lace-trim.svg");
+  background-repeat:repeat-x;
+  background-position:bottom left;
+  background-size:180px 42px;
+  transform:rotate(180deg);
+}
+:root[data-theme=kawaii] .miola-title-frame{
+  position:relative;
+  background:#fff;
+  border:5px solid #fff;
+  outline:1px solid rgba(244,143,177,.35);
+  border-radius:28px;
+  box-shadow:0 5px 0 rgba(244,143,177,.12);
+}
+:root[data-theme=kawaii] .miola-title-frame:after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border:2px dashed #F48FB1;
+  border-radius:19px;
+  pointer-events:none;
+}
+@media(max-width:560px){
+  :root[data-theme=kawaii] .miola-hero{padding-top:64px;padding-bottom:72px}
+  :root[data-theme=kawaii] .miola-hero:before,
+  :root[data-theme=kawaii] .miola-hero:after{height:32px;background-size:138px 32px}
+}
