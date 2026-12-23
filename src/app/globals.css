@@ -435,3 +435,17 @@
  :root[data-theme=kawaii] .kawaii-bunny{width:98px;left:-22px;bottom:-5px}
  :root[data-theme=kawaii] .kawaii-cat{width:108px;right:-24px;bottom:-5px}
 }
+
+/* Fine lace trim and tactile print details for the handmade themes */
+:root[data-theme=cottagecore] .miola-hero{position:relative}
+:root[data-theme=cottagecore] .miola-hero:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:32px;pointer-events:none;background:url("/decor/lace-trim.svg") repeat-x bottom left/240px 64px;opacity:.68}
+:root[data-theme=cottagecore] .miola-hero__grid{position:relative;z-index:2}
+:root[data-theme=cottagecore] .miola-showcase{outline:1px solid rgba(174,137,105,.18);outline-offset:4px}
+:root[data-theme=cottagecore] .miola-title-frame{box-shadow:0 7px 20px rgba(109,78,54,.08),inset 0 0 0 1px rgba(255,255,255,.72)}
+:root[data-theme=kawaii] .miola-hero{position:relative}
+:root[data-theme=kawaii] .miola-hero:after{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:18px;pointer-events:none;background:radial-gradient(circle at 9px 9px,rgba(244,143,177,.48) 2px,transparent 2.8px) repeat-x;background-size:22px 18px;opacity:.72}
+:root[data-theme=kawaii] .miola-hero__grid{position:relative;z-index:2}
+:root[data-theme=kawaii] .miola-showcase{border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 36px rgba(202,119,150,.12)}
+:root[data-theme=glassmorphism] .miola-hero__content{position:relative;z-index:3}
+:root[data-theme=glassmorphism] .miola-title-frame{background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.72);box-shadow:0 12px 32px rgba(98,80,151,.1),inset 0 1px rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media(max-width:560px){:root[data-theme=cottagecore] .miola-hero:after{height:20px;background-size:180px 48px}}
