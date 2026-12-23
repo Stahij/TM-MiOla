@@ -568,3 +568,55 @@
   :root[data-theme=glassmorphism] .miola-hero:before{background-size:cover,160px 160px,320px 320px}
   :root[data-theme=kawaii] .miola-hero{background-size:cover,192px 192px}
 }
+
+
+/* Texture scale correction: avoid dense raster tiling and competing overlays on mobile. */
+:root[data-theme=glassmorphism] .miola-hero{
+  background-image:
+    radial-gradient(ellipse at 18% 24%,rgba(224,195,252,.58),transparent 52%),
+    radial-gradient(ellipse at 82% 28%,rgba(142,197,252,.48),transparent 54%),
+    url("/textures/glassmorphism-surface.svg");
+  background-size:cover,cover,900px 900px;
+  background-repeat:no-repeat,no-repeat,repeat;
+}
+:root[data-theme=glassmorphism] .miola-hero:before{
+  background-image:
+    radial-gradient(ellipse at 18% 24%,rgba(255,255,255,.2),transparent 48%),
+    url("/textures/glass-bubbles.webp");
+  background-size:cover,460px 460px;
+  background-repeat:no-repeat,repeat;
+  opacity:.34;
+  mix-blend-mode:screen;
+}
+:root[data-theme=glassmorphism] .miola-hero:after{opacity:.18}
+:root[data-theme=kawaii] body{
+  background-color:#fff7f8;
+  background-image:linear-gradient(rgba(255,249,250,.9),rgba(255,249,250,.9));
+  background-size:cover;
+}
+:root[data-theme=kawaii] .miola-hero{
+  background-color:#fff0f4;
+  background-image:
+    linear-gradient(135deg,rgba(255,247,249,.76),rgba(255,237,243,.72)),
+    url("/textures/kawaii-gingham-lace.webp");
+  background-size:cover,720px 720px;
+  background-repeat:no-repeat,repeat;
+  background-blend-mode:normal,normal;
+}
+:root[data-theme=kawaii] .miola-hero:before{
+  background-image:none;
+  opacity:0;
+  mix-blend-mode:normal;
+}
+:root[data-theme=kawaii] .miola-hero:after{
+  background:none;
+  opacity:0;
+}
+:root[data-theme=kawaii] .miola-about{
+  background-image:none;
+}
+@media(max-width:560px){
+  :root[data-theme=glassmorphism] .miola-hero:before{background-size:cover,520px 520px}
+  :root[data-theme=glassmorphism] .miola-hero{background-size:cover,cover,760px 760px}
+  :root[data-theme=kawaii] .miola-hero{background-size:cover,760px 760px}
+}
