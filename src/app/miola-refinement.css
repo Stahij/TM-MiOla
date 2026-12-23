@@ -48,3 +48,27 @@
  .miola-footer__brand{min-height:58px}
  .miola-footer__brand img{width:82px;height:56px}
 }
+
+/* Real transparent PNG lace and handmade artwork, not line-art approximations. */
+.cottage-lace{position:absolute;z-index:1;left:0;right:0;bottom:-2px;width:100%;height:54px;object-fit:fill;opacity:.94;pointer-events:none}
+.cottage-lace-medallion{position:absolute;z-index:0;width:clamp(100px,13vw,170px);height:auto;right:3%;top:8%;opacity:.58;object-fit:contain;pointer-events:none}
+.cottage-spool{width:clamp(130px,17vw,210px);height:auto;right:1%;bottom:4%;object-fit:contain}
+.glass-dreamcatcher{position:absolute;width:clamp(115px,15vw,190px);height:auto;left:2%;bottom:4%;object-fit:contain;opacity:.78}
+.kawaii-flower{position:absolute;width:clamp(85px,11vw,135px);height:auto;right:5%;top:8%;object-fit:contain}
+.miola-brand-art,.miola-footer-art{display:block;object-fit:contain;mix-blend-mode:multiply}
+:root[data-theme=glassmorphism] .miola-brand-art,:root[data-theme=glassmorphism] .miola-footer-art{mix-blend-mode:normal;filter:drop-shadow(0 5px 12px rgba(92,75,145,.15))}
+:root[data-theme=kawaii] .miola-brand-art,:root[data-theme=kawaii] .miola-footer-art{filter:drop-shadow(0 4px 9px rgba(180,105,130,.16))}
+@media(max-width:900px){
+ .cottage-lace{height:34px}
+ .cottage-lace-medallion{width:90px;right:-8px;top:5%}
+ .cottage-spool{width:100px}
+ .glass-dreamcatcher{width:88px;left:-8px}
+ .kawaii-flower{width:72px;right:0}
+}
+@media(max-width:560px){
+ .cottage-lace{height:27px}
+ .cottage-lace-medallion{display:none}
+ .cottage-spool{width:76px;right:0}
+ .glass-dreamcatcher{width:66px;left:-10px}
+ .kawaii-flower{width:58px;right:0;top:10%}
+}
