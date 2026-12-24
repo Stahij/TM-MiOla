@@ -20,6 +20,7 @@ type Customer = {
   email: string;
   displayName: string;
   phone: string | null;
+  role: "CUSTOMER" | "ADMIN";
   orders: Order[];
 };
 
@@ -38,7 +39,7 @@ const money = (minor: number, currency: string) =>
 
 export default function AccountPage() {
   const [customer, setCustomer] = useState<Customer | null>(null);
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "admin">("login");
   const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,6 +53,10 @@ export default function AccountPage() {
       return;
     }
     const data = await response.json();
+    if (data.customer.role === "ADMIN") {
+      window.location.replace("/admin");
+      return;
+    }
     setCustomer(data.customer);
     setLoading(false);
   }
@@ -65,7 +70,7 @@ export default function AccountPage() {
     const endpoint = mode === "register" ? "/api/account/register" : "/api/account/login";
     const payload = mode === "register"
       ? form
-      : { email: form.email, password: form.password };
+      : { email: form.email, password: form.password, ...(mode === "admin" ? { access: "ADMIN" } : {}) };
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -100,11 +105,12 @@ export default function AccountPage() {
           <Link className="commerce-back" href="/">← В магазин</Link>
           <section className="commerce-panel commerce-auth">
             <p className="eyebrow">Личный кабинет ТМ MiOla</p>
-            <h1>{mode === "register" ? "Создать аккаунт" : "Войти в аккаунт"}</h1>
+            <h1>{mode === "register" ? "Создать аккаунт" : mode === "admin" ? "Вход для администратора" : "Войти в аккаунт"}</h1>
             <p className="commerce-muted">Аккаунт нужен для оформления покупок и хранения истории заказов. Номер телефона можно не указывать.</p>
             <div className="commerce-tabs">
-              <button type="button" className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>Вход</button>
+              <button type="button" className={mode === "login" || mode === "admin" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>Вход</button>
               <button type="button" className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); }}>Регистрация</button>
+              <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setError(""); }}>Для администратора</button>
             </div>
             <form className="commerce-form" onSubmit={submit}>
               {mode === "register" && <>
@@ -114,9 +120,10 @@ export default function AccountPage() {
               <label>Email<input type="email" required maxLength={254} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
               <label>Пароль<input type="password" required minLength={mode === "register" ? 12 : 1} maxLength={200} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} autoComplete={mode === "register" ? "new-password" : "current-password"} />{mode === "register" && <span>Не менее 12 символов</span>}</label>
               {error && <p className="commerce-error" role="alert">{error}</p>}
-              <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : mode === "register" ? "Создать аккаунт" : "Войти"}</button>
+              {mode === "admin" && <p className="commerce-muted">Введите выданные владельцем email и пароль. Создать административный аккаунт через эту страницу нельзя.</p>}
+              <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : mode === "register" ? "Создать аккаунт" : mode === "admin" ? "Войти в админ-кабинет" : "Войти"}</button>
             </form>
-            <p className="commerce-legal-note">Регистрируясь, вы соглашаетесь с условиями обработки персональных данных магазина. Перед публикацией магазина здесь должны быть размещены утверждённые юридические документы.</p>
+            {mode !== "admin" && <p className="commerce-legal-note">Регистрируясь, вы соглашаетесь с условиями обработки персональных данных магазина. Перед публикацией магазина здесь должны быть размещены утверждённые юридические документы.</p>}
           </section>
         </div>
       </main>
