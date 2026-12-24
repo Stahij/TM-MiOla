@@ -270,3 +270,82 @@ model OrderPayment {
 
   @@index([orderId, createdAt])
 }
+
+enum StaffAccountStatus {
+  ACTIVE
+  BLOCKED
+  DISABLED
+}
+
+model StaffAccount {
+  id                    String             @id @default(cuid())
+  login                 String             @unique @db.Char(4)
+  displayName           String
+  pinHash               String
+  status                StaffAccountStatus @default(ACTIVE)
+  isSuperAdmin          Boolean            @default(false)
+  requireLoginOverride  Boolean?
+  requirePinOverride    Boolean?
+  requireTotpOverride   Boolean?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  totp                  StaffTotpCredential?
+  sessions              StaffSession[]
+  @@index([status, createdAt])
+}
+
+model StaffTotpCredential {
+  id                String       @id @default(cuid())
+  staffId           String       @unique
+  encryptedSecret   String?
+  enabledAt         DateTime?
+  lastAcceptedStep  BigInt?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  staff             StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+model StaffSession {
+  id          String       @id @default(cuid())
+  staffId     String
+  tokenHash   String       @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  staff       StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  @@index([staffId, expiresAt])
+  @@index([expiresAt])
+}
+
+model StaffAuthPolicy {
+  id                String   @id @default("global")
+  requireLogin      Boolean  @default(true)
+  requirePin        Boolean  @default(true)
+  requireTotp       Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+  updatedByStaffId  String?
+}
+
+model StaffAuthAudit {
+  id             String   @id @default(cuid())
+  actorStaffId   String?
+  targetStaffId  String?
+  action         String
+  outcome        String?
+  ipAddress      String?
+  userAgent      String?
+  details        Json?
+  createdAt      DateTime @default(now())
+  @@index([actorStaffId, createdAt])
+  @@index([targetStaffId, createdAt])
+  @@index([action, createdAt])
+}
+
+model StaffLoginThrottle {
+  key             String   @id
+  attempts         Int      @default(0)
+  windowStartedAt DateTime
+  lockedUntil     DateTime?
+  updatedAt       DateTime @updatedAt
+  @@index([updatedAt])
+}
