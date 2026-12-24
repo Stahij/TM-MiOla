@@ -26,7 +26,7 @@ export function resolveStaffAuthPolicy(
 ): ResolvedStaffPolicy {
   const warnings: string[] = [];
   const requestedLogin = overrides.requireLoginOverride ?? defaults.requireLogin;
-  let requireLogin = true;
+  const requireLogin = true;
   if (!requestedLogin) {
     warnings.push("Этап логина нельзя отключить: он однозначно определяет учётную запись.");
   }
