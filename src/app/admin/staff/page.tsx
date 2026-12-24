@@ -191,7 +191,7 @@ export default function StaffManagementPage() {
                 <button type="button" className="admin-logout" disabled={busy} onClick={()=>void resetTotp(item.id)}>Сбросить / настроить ключ</button>
                 <button type="button" disabled={busy} onClick={()=>void saveStaff(item.id)}>Сохранить сотрудника</button>
               </div>
-              {pinReset?.staffId===item.id&&<div className="staff-credentials"><h3>Новый временный PIN — показывается один раз</h3><p>PIN: <code>{pinReset.pin}</code></p><p>Передайте его сотруднику по защищённому каналу. После входа сотруднику потребуется сменить PIN.</p></div>}
+              {pinReset?.staffId===item.id&&<div className="staff-credentials"><h3>Новый временный PIN — показывается один раз</h3><p>PIN: <code>{pinReset.pin}</code></p><p>Передайте PIN сотруднику по защищённому каналу. Не отправляйте его в открытых групповых чатах.</p></div>}
               {totpTarget===item.id&&totp&&<div className="staff-credentials">
                 <h3>Новый секрет Яндекс Ключ</h3><p>Секрет: <code>{totp.secret}</code></p><p>URI: <code>{totp.uri}</code></p>
                 <label>Шестизначный код<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>
