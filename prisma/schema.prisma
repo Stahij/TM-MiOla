@@ -21,6 +21,10 @@ enum AccountRole {
   CUSTOMER
   ADMIN
 }
+
+enum CustomerAuthProvider {
+  TELEGRAM
+}
 enum OrderStatus {
   PLACED
   CONFIRMED
@@ -84,6 +88,7 @@ model CustomerUser {
   updatedAt DateTime @updatedAt
   sessions CustomerSession[]
   passwordResetTokens CustomerPasswordResetToken[]
+  socialIdentities CustomerSocialIdentity[]
   addresses CustomerAddress[]
   cart Cart?
   orders CustomerOrder[]
@@ -341,4 +346,19 @@ model StaffPermissionGrant {
   staff StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
   @@id([staffId, permission])
   @@index([permission])
+}
+
+model CustomerSocialIdentity {
+  id String @id @default(cuid())
+  customerId String
+  provider CustomerAuthProvider
+  providerUserId String
+  displayName String?
+  username String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerUserId])
+  @@index([customerId, provider])
 }
