@@ -192,7 +192,7 @@ export default function AccountPage() {
   }
 
   async function startMaxLink() {
-    const configuredUrl = process.env.NEXT_PUBLIC_MAX_MINI_APP_URL;
+    const configuredUrl = process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK;
     if (!configuredUrl) {
       setSocialMessage("Ссылка мини-приложения MAX ещё не настроена.");
       return;
@@ -323,7 +323,7 @@ export default function AccountPage() {
       <div className="commerce-shell">
         <div className="commerce-page-head">
           <div><Link className="commerce-back" href="/">← В магазин</Link><p className="eyebrow">Личный кабинет</p><h1>Здравствуйте, {customer.displayName}</h1><p className="commerce-muted">{customer.email}{customer.phone ? " · " + customer.phone : ""}</p></div>
-          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a>{process.env.NEXT_PUBLIC_MAX_MINI_APP_URL && <button className="commerce-quiet-button" type="button" disabled={linkingMax} onClick={startMaxLink}>{linkingMax ? "Создаём ссылку…" : "Подключить MAX"}</button>}<button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
+          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a>{process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK && <button className="commerce-quiet-button" type="button" disabled={linkingMax} onClick={startMaxLink}>{linkingMax ? "Создаём ссылку…" : "Подключить MAX"}</button>}<button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
         </div>
         <section className="commerce-panel">
           {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
