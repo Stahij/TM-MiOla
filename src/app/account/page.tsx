@@ -298,7 +298,7 @@ export default function AccountPage() {
       <div className="commerce-shell">
         <div className="commerce-page-head">
           <div><Link className="commerce-back" href="/">← В магазин</Link><p className="eyebrow">Личный кабинет</p><h1>Здравствуйте, {customer.displayName}</h1><p className="commerce-muted">{customer.email}{customer.phone ? " · " + customer.phone : ""}</p></div>
-          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a><button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
+          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a>{process.env.NEXT_PUBLIC_MAX_MINI_APP_URL && <a className="commerce-quiet-button" href={process.env.NEXT_PUBLIC_MAX_MINI_APP_URL}>Подключить MAX</a>}<button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
         </div>
         <section className="commerce-panel">
           {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
