@@ -8,6 +8,7 @@ import { getOrCreateCart } from "@/lib/cart";
 const input = z.object({
   email: z.string().email().max(254),
   password: z.string().min(1).max(200),
+  access: z.enum(["CUSTOMER", "ADMIN"]).default("CUSTOMER"),
 });
 
 export async function POST(request: Request) {
@@ -19,9 +20,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Неверный email или пароль." }, { status: 401 });
   }
 
+  if (parsed.data.access === "ADMIN" && customer.role !== "ADMIN") {
+    return NextResponse.json({ error: "У этой учётной записи нет прав администратора." }, { status: 403 });
+  }
+
   await createCustomerSession(customer.id);
   await getOrCreateCart(customer.id);
   return NextResponse.json({
-    customer: { id: customer.id, email: customer.email, displayName: customer.displayName, phone: customer.phone },
+    customer: { id: customer.id, email: customer.email, displayName: customer.displayName, phone: customer.phone, role: customer.role },
   });
 }
