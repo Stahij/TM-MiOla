@@ -7,15 +7,62 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum ProductStatus { DRAFT PUBLISHED HIDDEN ARCHIVED }
-enum CustomerStatus { ACTIVE BLOCKED }
-enum AccountRole { CUSTOMER ADMIN }
-enum OrderStatus { PLACED CONFIRMED IN_PROGRESS READY_FOR_SHIPMENT SHIPPED DELIVERED COMPLETED CANCELLED }
-enum PaymentMethod { BANK_CARD SBP KASPI ERIP E_WALLET CASH_ON_DELIVERY BANK_TRANSFER }
-enum PaymentStatus { UNPAID PENDING PAID FAILED REFUNDED }
-enum DeliveryMethod { RUSSIAN_POST CDEK COURIER PICKUP_POINT SELF_PICKUP KAZPOST BELPOCHTA OTHER }
-enum DeliveryStatus { NOT_ASSIGNED PREPARING SHIPPED DELIVERED }
-
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  ARCHIVED
+}
+enum CustomerStatus {
+  ACTIVE
+  BLOCKED
+}
+enum AccountRole {
+  CUSTOMER
+  ADMIN
+}
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  IN_PROGRESS
+  READY_FOR_SHIPMENT
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+enum PaymentMethod {
+  BANK_CARD
+  SBP
+  KASPI
+  ERIP
+  E_WALLET
+  CASH_ON_DELIVERY
+  BANK_TRANSFER
+}
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+enum DeliveryMethod {
+  RUSSIAN_POST
+  CDEK
+  COURIER
+  PICKUP_POINT
+  SELF_PICKUP
+  KAZPOST
+  BELPOCHTA
+  OTHER
+}
+enum DeliveryStatus {
+  NOT_ASSIGNED
+  PREPARING
+  SHIPPED
+  DELIVERED
+}
 model AdminLoginThrottle {
   key String @id
   attempts Int @default(0)
@@ -206,8 +253,18 @@ model OrderPayment {
   order CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   @@index([orderId, createdAt])
 }
-enum StaffPermission { DASHBOARD_READ PRODUCTS_READ PRODUCTS_WRITE ORDERS_READ ORDERS_WRITE }
-enum StaffAccountStatus { ACTIVE BLOCKED DISABLED }
+enum StaffPermission {
+  DASHBOARD_READ
+  PRODUCTS_READ
+  PRODUCTS_WRITE
+  ORDERS_READ
+  ORDERS_WRITE
+}
+enum StaffAccountStatus {
+  ACTIVE
+  BLOCKED
+  DISABLED
+}
 model StaffAccount {
   id String @id @default(cuid())
   login String @unique @db.Char(4)
