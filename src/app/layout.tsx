@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./miola-refinement.css";
+import "./commerce.css";
 import {ThemeProvider} from "@/context/ThemeContext";
 export const metadata:Metadata={title:"ТМ MiOla — творческая мастерская",description:"Авторские изделия ручной работы из качественных материалов с любовью к деталям.",applicationName:"ТМ MiOla"};
 export const viewport:Viewport={width:"device-width",initialScale:1,themeColor:"#f5ece1"};
