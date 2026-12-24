@@ -13,6 +13,7 @@ export async function GET() {
       email: true,
       displayName: true,
       phone: true,
+      role: true,
       createdAt: true,
       orders: {
         orderBy: { createdAt: "desc" },
