@@ -1,3 +1,4 @@
+import { hasSameOriginRequest } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -40,6 +41,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const parsed = addItemInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Некорректный товар или количество." }, { status: 400 });
 
