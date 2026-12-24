@@ -16,28 +16,34 @@ npm run build
 npm start
 ```
 
-## Первый этап
+## Реализованные модули
 
-- Адаптивная главная страница магазина.
+- Адаптивная главная страница и каталог без демонстрационных товаров.
 - Три темы оформления: Romantic Cottagecore, Frosted Glassmorphism и Soft Kawaii.
-- Выбор темы сохраняется в браузере.
-- Каталог намеренно пустой: демонстрационные товары не добавляются.
+- PostgreSQL через Prisma.
+- Регистрация и вход покупателей, сессии и личный кабинет.
+- Гостевая и пользовательская корзина.
+- Создание заказов со снимком состава покупки и журналом статусов.
+- Первая админ-панель: первичная настройка владельца, защита входа от перебора паролей, каталог и управление статусами заказов.
 
-## План интеграции
+## Backend environment
 
-Следующие модули: серверная база данных и авторизация, административная панель и CRUD каталога, медиатека, корзина и оформление заказа, клиентский кабинет, оплата и доставка, AI Product Studio.
+Настройте серверные переменные:
 
-Шрифты на первом этапе системные; внешние Google Fonts API не используются.
+- `DATABASE_URL` — строка подключения PostgreSQL.
+- `SESSION_SECRET` — случайный секрет не короче 32 символов.
+- `ADMIN_BOOTSTRAP_TOKEN` — одноразовый код первичной настройки, не короче 32 символов.
 
+После добавления `ADMIN_BOOTSTRAP_TOKEN` откройте `/admin`, заполните имя, email и собственный пароль, а также введите этот код. После создания первой учётной записи удалите `ADMIN_BOOTSTRAP_TOKEN` из Render. В базе создаётся ровно одна первая учётная запись; повторная первичная настройка отклоняется.
 
-## Backend setup
+Альтернативный способ для локальной установки — задать `ADMIN_EMAIL` и `ADMIN_PASSWORD` (не короче 14 символов), затем выполнить `npm run db:seed`. Seed не перезаписывает существующий пароль администратора.
 
-The store uses PostgreSQL through Prisma. Configure these server-side environment variables before starting the application:
+Для новой базы выполните `npm run db:migrate`. Production build выполняет `prisma migrate deploy` перед сборкой Next.js.
 
-- \`DATABASE_URL\` — PostgreSQL connection string.
-- \`SESSION_SECRET\` — random secret with at least 32 characters.
-- \`ADMIN_EMAIL\` and \`ADMIN_PASSWORD\` — first administrator account; the password must contain at least 12 characters.
+## Заказы, оплата и доставка
 
-For a new database, run \`npm run db:migrate\` and then \`npm run db:seed\`. Do not use a temporary database for real customer orders: the database must have persistent storage and a backup policy.
+Панель позволяет просматривать заказы и проводить их через последовательность статусов. Выбор способа оплаты пока фиксируется для менеджера; автоматическое списание средств и интеграции платёжных провайдеров не реализованы. Стоимость доставки остаётся ожидающей подтверждения мастерской, если заказ не оформлен с самовывозом.
 
-Customer accounts, guest/customer carts, and order records are stored in PostgreSQL. Payment method selection currently records the buyer's preference; it does not charge a card or initiate a provider payment. Delivery cost is marked pending until the store confirms the carrier and destination.
+## Хранение данных
+
+Не используйте временную базу для реальных заказов. Для production необходим постоянный PostgreSQL и проверяемая политика резервного копирования.

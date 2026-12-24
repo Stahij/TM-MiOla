@@ -75,6 +75,16 @@ model AdminUser {
   updatedAt    DateTime @updatedAt
 }
 
+model AdminLoginThrottle {
+  key             String   @id
+  attempts         Int      @default(0)
+  windowStartedAt DateTime
+  lockedUntil      DateTime?
+  updatedAt       DateTime @updatedAt
+
+  @@index([updatedAt])
+}
+
 model CustomerUser {
   id              String         @id @default(cuid())
   email           String         @unique
@@ -160,13 +170,13 @@ model ProductImage {
 }
 
 model Cart {
-  id            String       @id @default(cuid())
-  customerId    String?      @unique
-  guestTokenHash String?     @unique
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  customer      CustomerUser? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  items         CartItem[]
+  id             String       @id @default(cuid())
+  customerId     String?      @unique
+  guestTokenHash String?      @unique
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  customer       CustomerUser? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items          CartItem[]
 }
 
 model CartItem {
@@ -208,12 +218,12 @@ model CustomerOrder {
   addressLine2        String?
   customerComment     String?
   adminNote            String?
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
-  customer            CustomerUser  @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  items               OrderItem[]
-  statusHistory       OrderStatusEvent[]
-  payments            OrderPayment[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  customer             CustomerUser  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items                OrderItem[]
+  statusHistory        OrderStatusEvent[]
+  payments             OrderPayment[]
 
   @@index([customerId, createdAt])
   @@index([status, createdAt])
@@ -221,16 +231,16 @@ model CustomerOrder {
 }
 
 model OrderItem {
-  id                String        @id @default(cuid())
-  orderId           String
-  productId         String?
-  productName       String
-  productSlug       String
-  unitPriceMinor    Int
-  quantity          Int
-  currency          String
-  order             CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product           Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  id             String        @id @default(cuid())
+  orderId        String
+  productId      String?
+  productName    String
+  productSlug    String
+  unitPriceMinor Int
+  quantity       Int
+  currency       String
+  order           CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product         Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@index([productId])
@@ -248,18 +258,18 @@ model OrderStatusEvent {
 }
 
 model OrderPayment {
-  id            String         @id @default(cuid())
-  orderId       String
-  method        PaymentMethod
-  status        PaymentStatus  @default(UNPAID)
-  amountMinor   Int
-  currency      String
-  provider      String?
-  externalRef   String?
-  confirmedAt   DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  order         CustomerOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id          String         @id @default(cuid())
+  orderId     String
+  method      PaymentMethod
+  status      PaymentStatus  @default(UNPAID)
+  amountMinor Int
+  currency    String
+  provider    String?
+  externalRef String?
+  confirmedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  order       CustomerOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
 }

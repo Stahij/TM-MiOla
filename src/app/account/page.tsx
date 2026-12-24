@@ -91,7 +91,7 @@ export default function AccountPage() {
     setMode("login");
   }
 
-  if (loading) return <main className="commerce-page"><p>Загружаем аккаунт…</p></main>;
+  if (loading) return <main className="commerce-page"><div className="commerce-shell"><Link className="commerce-back" href="/">← В магазин</Link><h1>Личный кабинет</h1><p className="commerce-muted">Загружаем аккаунт…</p></div></main>;
 
   if (!customer) {
     return (

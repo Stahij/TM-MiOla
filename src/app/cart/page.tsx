@@ -102,7 +102,7 @@ export default function CartPage() {
     }
   }
 
-  if (loading) return <main className="commerce-page"><p>Загружаем корзину…</p></main>;
+  if (loading) return <main className="commerce-page"><div className="commerce-shell"><Link className="commerce-back" href="/">← В магазин</Link><h1>Корзина</h1><p className="commerce-muted">Загружаем корзину…</p></div></main>;
 
   return (
     <main className="commerce-page">
