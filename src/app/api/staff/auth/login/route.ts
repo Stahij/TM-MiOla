@@ -117,6 +117,15 @@ export async function POST(request: Request) {
     }
   }
 
+  if (staff && active && policy.requireTotp && (!staff.totp?.enabledAt || !staff.totp.encryptedSecret)) {
+    await recordFailure(key, now);
+    await audit(staff.id, "STAFF_LOGIN", "TOTP_NOT_ENROLLED", request);
+    return NextResponse.json(
+      { error: "Для этой учётной записи не настроен Яндекс Ключ. Обратитесь к владельцу.", code: "TOTP_ENROLLMENT_REQUIRED" },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   if (!staff || !active || !pinValid || !totpValid) {
     await recordFailure(key, now);
     await audit(staff?.id ?? null, "STAFF_LOGIN", "FAILURE", request);
@@ -126,7 +135,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (policy.requireTotp && (!staff.totp?.enabledAt || acceptedStep === null)) {
+  if (policy.requireTotp && acceptedStep === null) {
     await recordFailure(key, now);
     await audit(staff.id, "STAFF_LOGIN", "TOTP_NOT_ENROLLED", request);
     return NextResponse.json(
