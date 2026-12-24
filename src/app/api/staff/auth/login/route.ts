@@ -9,9 +9,9 @@ import { createStaffSession } from "@/lib/staff-session";
 import { decryptTotpSecret, verifyTotp } from "@/lib/staff-auth-crypto";
 
 const input = z.object({
-  login: z.string().regex(/^\\d{4}$/),
-  pin: z.string().regex(/^\\d{6}$/).optional(),
-  totp: z.string().regex(/^\\d{6}$/).optional(),
+  login: z.string().regex(/^\d{4}$/),
+  pin: z.string().regex(/^\d{6}$/).optional(),
+  totp: z.string().regex(/^\d{6}$/).optional(),
 });
 
 const WINDOW_MS = 15 * 60 * 1000;
