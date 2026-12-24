@@ -258,20 +258,38 @@ export default function AccountPage() {
       <main className="commerce-page">
         <div className="commerce-shell">
           <Link className="commerce-back" href="/">← В магазин</Link>
-          <section className="commerce-panel commerce-auth">
-            <p className="eyebrow">Личный кабинет ТМ MiOla</p>
-            <h1>{step === "register" ? "Создать аккаунт" : step === "staff-pin" ? "Подтверждение сотрудника" : step === "staff-totp" ? "Второй фактор" : step === "customer-password" ? "Введите пароль" : "Войти в аккаунт"}</h1>
+          <section className="commerce-panel commerce-auth-layout">
+            <aside className="commerce-auth-art" aria-label="Творческая мастерская ТМ MiOla">
+              <div className="commerce-auth-brandmark" aria-hidden="true">♡</div>
+              <div className="commerce-auth-illustration" aria-hidden="true">
+                <span className="auth-thread auth-thread-one" />
+                <span className="auth-thread auth-thread-two" />
+                <span className="auth-flower auth-flower-one">✿</span>
+                <span className="auth-flower auth-flower-two">❀</span>
+                <span className="auth-needle">╱</span>
+              </div>
+              <div className="commerce-auth-art-caption"><strong>Творческая мастерская</strong><span>ТМ MiOla</span></div>
+            </aside>
+            <div className="commerce-auth commerce-auth-content">
+              <p className="eyebrow">Личный кабинет ТМ MiOla</p>
+              <h1>{step === "register" ? "Создать аккаунт" : step === "staff-pin" ? "Подтверждение входа" : step === "staff-totp" ? "Подтверждение входа" : step === "customer-password" ? "Войти в аккаунт" : "Добро пожаловать"}</h1>
+              {(step === "identify" || step === "register") && (
+                <div className="commerce-tabs" role="tablist" aria-label="Вход или регистрация">
+                  <button type="button" role="tab" aria-selected={step !== "register"} className={step !== "register" ? "active" : ""} onClick={resetAuth}>Вход</button>
+                  <button type="button" role="tab" aria-selected={step === "register"} className={step === "register" ? "active" : ""} onClick={() => { setStep("register"); setError(""); setIdentifier(""); setPassword(""); }}>Регистрация</button>
+                </div>
+              )}
             <p className="commerce-muted">
-              {step === "identify" && "Введите email, телефон или четырёхзначный логин сотрудника. Система сама определит тип учётной записи."}
+              {step === "identify" && "Введите email, телефон или логин. Система определит тип аккаунта и откроет соответствующий способ входа."}
               {step === "customer-password" && "Вход покупателя по email или телефону и паролю."}
-              {step === "register" && "Создайте покупательский аккаунт. Телефон можно не указывать."}
+              {step === "register" && "Создайте аккаунт покупателя. Телефон можно не указывать."}
               {step === "staff-pin" && "Введите шестизначный PIN, выданный владельцем. Если этот этап отключён в политике доступа, его можно пропустить."}
               {step === "staff-totp" && "Введите код из Яндекс Ключа. Если второй фактор отключён индивидуальной политикой, поле можно оставить пустым."}
             </p>
 
             {step === "identify" && (
               <form className="commerce-form" onSubmit={continueFromIdentifier}>
-                <label>Email, телефон или логин сотрудника
+                <label>Email, телефон или логин
                   <input required value={identifier} onChange={e => setIdentifier(e.target.value)} autoComplete="username" inputMode="text" maxLength={254} />
                 </label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
@@ -280,7 +298,6 @@ export default function AccountPage() {
                 <a className="commerce-quiet-button" href="/api/account/social/vk/start">Продолжить с VK ID</a>
                 {process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK && <button type="button" className="commerce-quiet-button" onClick={startMaxSignIn}>Продолжить с MAX</button>}
                 {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
-                <button type="button" className="commerce-quiet-button" onClick={() => { setStep("register"); setError(""); setIdentifier(""); }}>Создать аккаунт покупателя</button>
               </form>
             )}
 
@@ -307,7 +324,7 @@ export default function AccountPage() {
                 <label>Пароль<input type="password" required minLength={12} maxLength={200} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" /><span>Не менее 12 символов</span></label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary" disabled={busy}>{busy ? "Создаём…" : "Создать аккаунт"}</button>
-                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад ко входу</button>
+                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Вернуться ко входу</button>
                 <p className="commerce-legal-note">Регистрируясь, вы соглашаетесь с условиями обработки персональных данных магазина. Перед публикацией магазина здесь должны быть размещены утверждённые юридические документы.</p>
               </form>
             )}
@@ -332,6 +349,7 @@ export default function AccountPage() {
                 <button type="button" className="commerce-quiet-button" onClick={() => { setError(""); setTotp(""); setStep("staff-pin"); }}>Назад к PIN</button>
               </form>
             )}
+            </div>
           </section>
         </div>
       </main>
