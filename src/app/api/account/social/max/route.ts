@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ status: "linked" });
   }
 
-  if (existing && existing.customer.role === "CUSTOMER" && existing.customer.status === "ACTIVE") {
+  if (!validated.startParam && existing && existing.customer.role === "CUSTOMER" && existing.customer.status === "ACTIVE") {
     await createCustomerSession(existing.customer.id);
     await getOrCreateCart(existing.customer.id);
     return NextResponse.json({ status: "signed-in" });
