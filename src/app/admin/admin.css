@@ -192,3 +192,30 @@
   .admin-product{grid-template-columns:minmax(0,1fr) 112px;gap:8px}
   .admin-product small{font-size:10px}
 }
+
+.staff-management{max-width:1100px;margin:0 auto;padding-bottom:48px}
+.staff-create-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:18px}
+.staff-create-form label,.staff-edit-grid label,.staff-credentials label{display:flex;flex-direction:column;gap:8px;color:#66544b;font-size:12px}
+.staff-create-form input,.staff-edit-grid input,.staff-edit-grid select,.staff-credentials input{width:100%;min-width:0;padding:12px;border:1px solid #d9c9bb;border-radius:3px 10px 3px 10px;background:#fffdf9;color:#3f342f;font:14px Arial,sans-serif}
+.staff-create-form button,.staff-policy-form button,.staff-card-actions button,.staff-credentials button{border:0;border-radius:999px 999px 999px 8px;background:#6f4438;color:#fff;padding:12px 18px;cursor:pointer;font:14px Georgia,serif;min-height:44px}
+.staff-create-form button:disabled,.staff-policy-form button:disabled,.staff-card-actions button:disabled,.staff-credentials button:disabled{opacity:.55;cursor:wait}
+.staff-credentials{margin-top:18px;padding:18px;background:#f3e8dc;border:1px solid #e2cdb9;color:#574238;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.staff-credentials h3,.staff-card h3{margin:14px 0 10px;font:18px Georgia,serif;color:#503c33}
+.staff-credentials p{margin:7px 0}
+.staff-credentials code{overflow-wrap:anywhere;word-break:break-all}
+.staff-policy-form{display:grid;gap:12px;margin-top:18px}
+.staff-policy-form .admin-checkbox-label,.staff-permissions .admin-checkbox-label{display:flex;flex-direction:row;align-items:center;gap:10px}
+.staff-policy-form input[type=checkbox],.staff-permissions input[type=checkbox]{width:18px;height:18px;accent-color:#805545}
+.staff-policy-form button{justify-self:start}
+.staff-list{display:grid;gap:16px}
+.staff-card{padding:20px;border:1px solid #e6d9ce;border-radius:4px 16px 4px 16px;background:#fffdf9}
+.staff-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #eee3da}
+.staff-card-heading strong,.staff-card-heading small{display:block}
+.staff-card-heading strong{font:20px Georgia,serif;color:#543e34}
+.staff-card-heading small{margin-top:5px;color:#6a574d;font-size:11px}
+.staff-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.staff-permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.staff-card-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #eee3da}
+.staff-card-actions .admin-hint{margin-right:auto}
+.staff-card .staff-credentials button{margin-top:12px}
+@media(max-width:650px){.staff-create-form,.staff-edit-grid,.staff-permissions{grid-template-columns:1fr}.staff-create-form button,.staff-policy-form button{width:100%}.staff-card{padding:15px 12px}.staff-card-actions{align-items:stretch;flex-direction:column}.staff-card-actions button{width:100%}.staff-card-actions .admin-hint{margin:0}}
