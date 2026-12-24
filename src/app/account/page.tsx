@@ -202,7 +202,6 @@ export default function AccountPage() {
     }
     try {
       const target = new URL(configuredUrl);
-      target.pathname = target.pathname.replace(/\\/$/, "");
       target.searchParams.delete("startapp");
       window.location.assign(target.toString());
     } catch {
