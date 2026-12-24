@@ -14,6 +14,58 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum CustomerStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  IN_PROGRESS
+  READY_FOR_SHIPMENT
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BANK_CARD
+  SBP
+  KASPI
+  ERIP
+  E_WALLET
+  CASH_ON_DELIVERY
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum DeliveryMethod {
+  RUSSIAN_POST
+  CDEK
+  COURIER
+  PICKUP_POINT
+  SELF_PICKUP
+  KAZPOST
+  BELPOCHTA
+  OTHER
+}
+
+enum DeliveryStatus {
+  NOT_ASSIGNED
+  PREPARING
+  SHIPPED
+  DELIVERED
+}
+
 model AdminUser {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -21,6 +73,54 @@ model AdminUser {
   displayName  String   @default("Администратор")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model CustomerUser {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  passwordHash    String
+  displayName     String
+  phone           String?
+  status          CustomerStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  sessions        CustomerSession[]
+  addresses       CustomerAddress[]
+  cart            Cart?
+  orders          CustomerOrder[]
+}
+
+model CustomerSession {
+  id         String       @id @default(cuid())
+  customerId String
+  tokenHash  String       @unique
+  expiresAt  DateTime
+  createdAt  DateTime     @default(now())
+  customer   CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, expiresAt])
+  @@index([expiresAt])
+}
+
+model CustomerAddress {
+  id            String       @id @default(cuid())
+  customerId    String
+  label         String       @default("Основной")
+  recipientName String
+  phone         String?
+  country       String
+  region        String?
+  city          String
+  postalCode    String?
+  addressLine1  String
+  addressLine2  String?
+  isDefault     Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  customer      CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, isDefault])
 }
 
 model Product {
@@ -40,6 +140,8 @@ model Product {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   images         ProductImage[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
 
   @@index([status, category])
   @@index([createdAt])
@@ -55,4 +157,109 @@ model ProductImage {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId, position])
+}
+
+model Cart {
+  id            String       @id @default(cuid())
+  customerId    String?      @unique
+  guestTokenHash String?     @unique
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  customer      CustomerUser? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items         CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+model CustomerOrder {
+  id                  String         @id @default(cuid())
+  orderNumber         String         @unique
+  customerId          String
+  status              OrderStatus    @default(PLACED)
+  paymentMethod       PaymentMethod
+  paymentStatus       PaymentStatus  @default(UNPAID)
+  deliveryMethod      DeliveryMethod
+  deliveryStatus      DeliveryStatus @default(NOT_ASSIGNED)
+  currency            String
+  subtotalMinor       Int
+  deliveryMinor       Int            @default(0)
+  deliveryCostPending Boolean        @default(true)
+  totalMinor          Int
+  recipientName       String
+  customerEmail       String
+  customerPhone       String?
+  country             String?
+  region              String?
+  city                String?
+  postalCode          String?
+  addressLine1        String?
+  addressLine2        String?
+  customerComment     String?
+  adminNote            String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  customer            CustomerUser  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items               OrderItem[]
+  statusHistory       OrderStatusEvent[]
+  payments            OrderPayment[]
+
+  @@index([customerId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+}
+
+model OrderItem {
+  id                String        @id @default(cuid())
+  orderId           String
+  productId         String?
+  productName       String
+  productSlug       String
+  unitPriceMinor    Int
+  quantity          Int
+  currency          String
+  order             CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product           Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusEvent {
+  id        String        @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  note      String?
+  createdAt DateTime      @default(now())
+  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+model OrderPayment {
+  id            String         @id @default(cuid())
+  orderId       String
+  method        PaymentMethod
+  status        PaymentStatus  @default(UNPAID)
+  amountMinor   Int
+  currency      String
+  provider      String?
+  externalRef   String?
+  confirmedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  order         CustomerOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
 }
