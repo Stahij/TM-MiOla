@@ -10,20 +10,25 @@ async function main() {
     throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 14 characters) before seeding.");
   }
 
-  const existing = await prisma.adminUser.findUnique({ where: { email } });
+  const existing = await prisma.customerUser.findUnique({ where: { email } });
   if (existing) {
-    throw new Error("An administrator with this email already exists. The seed script will not replace an existing password.");
+    if (existing.role === "ADMIN") {
+      console.log("The administrator account already exists; its password was not changed.");
+      return;
+    }
+    throw new Error("This email already belongs to a customer account. Use a dedicated administrator email.");
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  await prisma.adminUser.create({
+  await prisma.customerUser.create({
     data: {
       email,
       passwordHash,
       displayName: "Администратор ТМ MiOla",
+      role: "ADMIN",
     },
   });
-  console.log("The first MiOla administrator account has been created.");
+  console.log("The MiOla administrator account has been created in the shared account system.");
 }
 
 main().finally(async () => prisma.$disconnect());

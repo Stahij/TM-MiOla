@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAdminSession } from "@/lib/session";
+import { getAdminSession } from "@/lib/customer-session";
 import { OrderStatus } from "@prisma/client";
 
 const orderStatuses = new Set<string>(Object.values(OrderStatus));

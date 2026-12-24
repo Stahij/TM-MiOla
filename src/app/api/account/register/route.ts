@@ -29,7 +29,7 @@ export async function POST(request: Request) {
         displayName: parsed.data.displayName,
         phone: parsed.data.phone || null,
       },
-      select: { id: true, email: true, displayName: true, phone: true },
+      select: { id: true, email: true, displayName: true, phone: true, role: true },
     });
 
     await createCustomerSession(customer.id);
