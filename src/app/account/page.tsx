@@ -23,6 +23,7 @@ type Customer = {
   role: "CUSTOMER" | "ADMIN";
   orders: Order[];
 };
+type AuthStep = "identify" | "customer-password" | "register" | "staff-pin" | "staff-totp";
 
 const statusLabels: Record<string, string> = {
   PLACED: "Принят",
@@ -39,43 +40,69 @@ const money = (minor: number, currency: string) =>
 
 export default function AccountPage() {
   const [customer, setCustomer] = useState<Customer | null>(null);
-  const [mode, setMode] = useState<"login" | "register" | "admin">("login");
-  const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "" });
+  const [step, setStep] = useState<AuthStep>("identify");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [pin, setPin] = useState("");
+  const [totp, setTotp] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
   async function loadCustomer() {
-    const response = await fetch("/api/account/me", { cache: "no-store" });
-    if (!response.ok) {
+    try {
+      const staffResponse = await fetch("/api/staff/auth/me", { cache: "no-store" });
+      if (staffResponse.ok) {
+        window.location.replace("/admin");
+        return;
+      }
+      const response = await fetch("/api/account/me", { cache: "no-store" });
+      if (!response.ok) {
+        setCustomer(null);
+        setLoading(false);
+        return;
+      }
+      const data = await response.json();
+      if (data.customer.role === "ADMIN") {
+        window.location.replace("/admin");
+        return;
+      }
+      setCustomer(data.customer);
+    } catch {
       setCustomer(null);
+    } finally {
       setLoading(false);
-      return;
     }
-    const data = await response.json();
-    if (data.customer.role === "ADMIN") {
-      window.location.replace("/admin");
-      return;
-    }
-    setCustomer(data.customer);
-    setLoading(false);
   }
 
   useEffect(() => { void loadCustomer(); }, []);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function continueFromIdentifier(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const value = identifier.trim();
+    if (/^\d{4}$/.test(value)) {
+      setStep("staff-pin");
+      return;
+    }
+    if (value.length < 3 || value.length > 254) {
+      setError("Введите email, телефон или четырёхзначный логин сотрудника.");
+      return;
+    }
+    setStep("customer-password");
+  }
+
+  async function customerLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const endpoint = mode === "register" ? "/api/account/register" : "/api/account/login";
-    const payload = mode === "register"
-      ? form
-      : { email: form.email, password: form.password, ...(mode === "admin" ? { access: "ADMIN" } : {}) };
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch("/api/account/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -90,10 +117,75 @@ export default function AccountPage() {
     }
   }
 
+  async function register(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/account/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: identifier.trim(), password, displayName, phone }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Не удалось создать аккаунт.");
+        return;
+      }
+      await loadCustomer();
+    } catch {
+      setError("Не удалось связаться с сервером. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function staffLogin(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/staff/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          login: identifier.trim(),
+          ...(pin ? { pin } : {}),
+          ...(totp ? { totp } : {}),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Не удалось выполнить вход сотрудника.");
+        if (data.code === "TOTP_ENROLLMENT_REQUIRED") {
+          setError("Яндекс Ключ ещё не активирован для этой учётной записи. Обратитесь к владельцу магазина.");
+        }
+        return;
+      }
+      window.location.replace("/admin");
+    } catch {
+      setError("Не удалось связаться с сервером. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
-    await fetch("/api/account/logout", { method: "POST" });
+    const endpoint = customer?.role === "ADMIN" ? "/api/account/logout" : "/api/account/logout";
+    await fetch(endpoint, { method: "POST" });
     setCustomer(null);
-    setMode("login");
+    setStep("identify");
+    setIdentifier("");
+    setPassword("");
+  }
+
+  function resetAuth() {
+    setStep("identify");
+    setIdentifier("");
+    setPassword("");
+    setPin("");
+    setTotp("");
+    setError("");
   }
 
   if (loading) return <main className="commerce-page"><div className="commerce-shell"><Link className="commerce-back" href="/">← В магазин</Link><h1>Личный кабинет</h1><p className="commerce-muted">Загружаем аккаунт…</p></div></main>;
@@ -105,25 +197,69 @@ export default function AccountPage() {
           <Link className="commerce-back" href="/">← В магазин</Link>
           <section className="commerce-panel commerce-auth">
             <p className="eyebrow">Личный кабинет ТМ MiOla</p>
-            <h1>{mode === "register" ? "Создать аккаунт" : mode === "admin" ? "Вход для администратора" : "Войти в аккаунт"}</h1>
-            <p className="commerce-muted">Аккаунт нужен для оформления покупок и хранения истории заказов. Номер телефона можно не указывать.</p>
-            <div className="commerce-tabs">
-              <button type="button" className={mode === "login" || mode === "admin" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>Вход</button>
-              <button type="button" className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); }}>Регистрация</button>
-              <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setError(""); }}>Для администратора</button>
-            </div>
-            <form className="commerce-form" onSubmit={submit}>
-              {mode === "register" && <>
-                <label>Как к вам обращаться<input required minLength={2} maxLength={100} value={form.displayName} onChange={e => setForm({ ...form, displayName: e.target.value })} autoComplete="name" /></label>
-                <label>Телефон <span>(необязательно)</span><input type="tel" maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} autoComplete="tel" /></label>
-              </>}
-              <label>Email<input type="email" required maxLength={254} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
-              <label>Пароль<input type="password" required minLength={mode === "register" ? 12 : 1} maxLength={200} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} autoComplete={mode === "register" ? "new-password" : "current-password"} />{mode === "register" && <span>Не менее 12 символов</span>}</label>
-              {error && <p className="commerce-error" role="alert">{error}</p>}
-              {mode === "admin" && <p className="commerce-muted">Введите выданные владельцем email и пароль. Создать административный аккаунт через эту страницу нельзя.</p>}
-              <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : mode === "register" ? "Создать аккаунт" : mode === "admin" ? "Войти в админ-кабинет" : "Войти"}</button>
-            </form>
-            {mode !== "admin" && <p className="commerce-legal-note">Регистрируясь, вы соглашаетесь с условиями обработки персональных данных магазина. Перед публикацией магазина здесь должны быть размещены утверждённые юридические документы.</p>}
+            <h1>{step === "register" ? "Создать аккаунт" : step === "staff-pin" ? "Подтверждение сотрудника" : step === "staff-totp" ? "Второй фактор" : step === "customer-password" ? "Введите пароль" : "Войти в аккаунт"}</h1>
+            <p className="commerce-muted">
+              {step === "identify" && "Введите email, телефон или четырёхзначный логин сотрудника. Система сама определит тип учётной записи."}
+              {step === "customer-password" && "Вход покупателя по email или телефону и паролю."}
+              {step === "register" && "Создайте покупательский аккаунт. Телефон можно не указывать."}
+              {step === "staff-pin" && "Введите шестизначный PIN, выданный владельцем. Если этот этап отключён в политике доступа, его можно пропустить."}
+              {step === "staff-totp" && "Введите код из Яндекс Ключа. Если второй фактор отключён индивидуальной политикой, поле можно оставить пустым."}
+            </p>
+
+            {step === "identify" && (
+              <form className="commerce-form" onSubmit={continueFromIdentifier}>
+                <label>Email, телефон или логин сотрудника
+                  <input required value={identifier} onChange={e => setIdentifier(e.target.value)} autoComplete="username" inputMode="text" maxLength={254} />
+                </label>
+                {error && <p className="commerce-error" role="alert">{error}</p>}
+                <button className="commerce-primary">Продолжить</button>
+                <button type="button" className="commerce-quiet-button" onClick={() => { setStep("register"); setError(""); setIdentifier(""); }}>Создать аккаунт покупателя</button>
+              </form>
+            )}
+
+            {step === "customer-password" && (
+              <form className="commerce-form" onSubmit={customerLogin}>
+                <label>Email или телефон<input value={identifier} readOnly /></label>
+                <label>Пароль<input type="password" required minLength={1} maxLength={200} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></label>
+                {error && <p className="commerce-error" role="alert">{error}</p>}
+                <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
+                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
+              </form>
+            )}
+
+            {step === "register" && (
+              <form className="commerce-form" onSubmit={register}>
+                <label>Email<input type="email" required maxLength={254} value={identifier} onChange={e => setIdentifier(e.target.value)} autoComplete="email" /></label>
+                <label>Как к вам обращаться<input required minLength={2} maxLength={100} value={displayName} onChange={e => setDisplayName(e.target.value)} autoComplete="name" /></label>
+                <label>Телефон <span>(необязательно)</span><input type="tel" maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" /></label>
+                <label>Пароль<input type="password" required minLength={12} maxLength={200} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" /><span>Не менее 12 символов</span></label>
+                {error && <p className="commerce-error" role="alert">{error}</p>}
+                <button className="commerce-primary" disabled={busy}>{busy ? "Создаём…" : "Создать аккаунт"}</button>
+                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад ко входу</button>
+                <p className="commerce-legal-note">Регистрируясь, вы соглашаетесь с условиями обработки персональных данных магазина. Перед публикацией магазина здесь должны быть размещены утверждённые юридические документы.</p>
+              </form>
+            )}
+
+            {step === "staff-pin" && (
+              <form className="commerce-form" onSubmit={event => { event.preventDefault(); setError(""); setStep("staff-totp"); }}>
+                <label>Логин сотрудника<input value={identifier} readOnly /></label>
+                <label>PIN-код<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+                {error && <p className="commerce-error" role="alert">{error}</p>}
+                <button className="commerce-primary">Продолжить</button>
+                <button type="button" className="commerce-quiet-button" onClick={() => { setPin(""); setError(""); setStep("staff-totp"); }}>Пропустить PIN, если он отключён</button>
+                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
+              </form>
+            )}
+
+            {step === "staff-totp" && (
+              <form className="commerce-form" onSubmit={staffLogin}>
+                <label>Код Яндекс Ключа<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={totp} onChange={e => setTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+                {error && <p className="commerce-error" role="alert">{error}</p>}
+                <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти в панель управления"}</button>
+                <button type="button" className="commerce-quiet-button" onClick={() => { setTotp(""); void staffLogin(); }}>Пропустить второй фактор, если он отключён</button>
+                <button type="button" className="commerce-quiet-button" onClick={() => { setError(""); setTotp(""); setStep("staff-pin"); }}>Назад к PIN</button>
+              </form>
+            )}
           </section>
         </div>
       </main>

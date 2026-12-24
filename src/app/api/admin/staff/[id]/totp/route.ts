@@ -16,11 +16,17 @@ export async function POST(request: Request, context: RouteContext) {
   if (!staff || staff.isSuperAdmin) return NextResponse.json({ error: "Сотрудник не найден." }, { status: 404 });
 
   const secret = createBase32Secret(randomBytes(20));
-  await prisma.staffTotpCredential.upsert({
-    where: { staffId: id },
-    create: { staffId: id, encryptedSecret: encryptTotpSecret(secret), enabledAt: null, lastAcceptedStep: null },
-    update: { encryptedSecret: encryptTotpSecret(secret), enabledAt: null, lastAcceptedStep: null },
-  });
+  await prisma.$transaction([
+    prisma.staffTotpCredential.upsert({
+      where: { staffId: id },
+      create: { staffId: id, encryptedSecret: encryptTotpSecret(secret), enabledAt: null, lastAcceptedStep: null },
+      update: { encryptedSecret: encryptTotpSecret(secret), enabledAt: null, lastAcceptedStep: null },
+    }),
+    prisma.staffSession.updateMany({
+      where: { staffId: id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    }),
+  ]);
   await prisma.staffAuthAudit.create({
     data: {
       actorStaffId: owner.session!.adminId, targetStaffId: id,
