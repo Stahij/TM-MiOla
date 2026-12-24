@@ -1,3 +1,4 @@
+import { hasSameOriginRequest } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -28,6 +29,7 @@ const input = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Для оформления заказа необходимо войти в аккаунт." }, { status: 401 });
 
