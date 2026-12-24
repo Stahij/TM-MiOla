@@ -23,7 +23,7 @@ type Customer = {
   role: "CUSTOMER" | "ADMIN";
   orders: Order[];
 };
-type AuthStep = "identify" | "customer-password" | "register" | "staff-pin" | "staff-totp";
+type AuthStep = "identify" | "customer-password" | "register" | "staff-auth";
 
 const statusLabels: Record<string, string> = {
   PLACED: "Принят",
@@ -108,7 +108,7 @@ export default function AccountPage() {
     setError("");
     const value = identifier.trim();
     if (/^\d{4}$/.test(value)) {
-      setStep("staff-pin");
+      setStep("staff-auth");
       return;
     }
     if (value.length < 3 || value.length > 254) {
@@ -272,7 +272,7 @@ export default function AccountPage() {
             </aside>
             <div className="commerce-auth commerce-auth-content">
               <p className="eyebrow">Личный кабинет ТМ MiOla</p>
-              <h1>{step === "register" ? "Создать аккаунт" : step === "staff-pin" ? "Подтверждение входа" : step === "staff-totp" ? "Подтверждение входа" : step === "customer-password" ? "Войти в аккаунт" : "Добро пожаловать"}</h1>
+              <h1>{step === "register" ? "Создать аккаунт" : step === "staff-auth" ? "Подтверждение входа" : step === "customer-password" ? "Войти в аккаунт" : "Добро пожаловать"}</h1>
               {(step === "identify" || step === "register") && (
                 <div className="commerce-tabs" role="tablist" aria-label="Вход или регистрация">
                   <button type="button" role="tab" aria-selected={step !== "register"} className={step !== "register" ? "active" : ""} onClick={resetAuth}>Вход</button>
@@ -283,8 +283,7 @@ export default function AccountPage() {
               {step === "identify" && "Введите email, телефон или логин. Система определит тип аккаунта и откроет соответствующий способ входа."}
               {step === "customer-password" && "Вход покупателя по email или телефону и паролю."}
               {step === "register" && "Создайте аккаунт покупателя. Телефон можно не указывать."}
-              {step === "staff-pin" && "Введите шестизначный PIN, выданный владельцем. Если этот этап отключён в политике доступа, его можно пропустить."}
-              {step === "staff-totp" && "Введите код из Яндекс Ключа. Если второй фактор отключён индивидуальной политикой, поле можно оставить пустым."}
+              {step === "staff-auth" && "Введите только те факторы, которые включены в политике доступа вашей учётной записи. Необязательные поля можно оставить пустыми."}
             </p>
 
             {step === "identify" && (
@@ -329,24 +328,18 @@ export default function AccountPage() {
               </form>
             )}
 
-            {step === "staff-pin" && (
-              <form className="commerce-form" onSubmit={event => { event.preventDefault(); setError(""); setStep("staff-totp"); }}>
-                <label>Логин сотрудника<input value={identifier} readOnly /></label>
-                <label>PIN-код<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
-                {error && <p className="commerce-error" role="alert">{error}</p>}
-                <button className="commerce-primary">Продолжить</button>
-                <button type="button" className="commerce-quiet-button" onClick={() => { setPin(""); setError(""); setStep("staff-totp"); }}>Пропустить PIN, если он отключён</button>
-                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
-              </form>
-            )}
-
-            {step === "staff-totp" && (
+            {step === "staff-auth" && (
               <form className="commerce-form" onSubmit={staffLogin}>
-                <label>Код Яндекс Ключа<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={totp} onChange={e => setTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+                <label>Логин сотрудника<input value={identifier} readOnly autoComplete="username" /></label>
+                <label>Шестизначный PIN <span>(если включён для вашей учётной записи)</span>
+                  <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                </label>
+                <label>Код Яндекс Ключа <span>(если включён для вашей учётной записи)</span>
+                  <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={totp} onChange={e => setTotp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                </label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти в панель управления"}</button>
-                <button type="button" className="commerce-quiet-button" onClick={() => { setTotp(""); void staffLogin(); }}>Пропустить второй фактор, если он отключён</button>
-                <button type="button" className="commerce-quiet-button" onClick={() => { setError(""); setTotp(""); setStep("staff-pin"); }}>Назад к PIN</button>
+                <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
               </form>
             )}
             </div>
