@@ -107,7 +107,7 @@ const dateTime = (value: string) =>
   new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
 
 export default function AdminPage() {
-  const [admin, setAdmin] = useState<{ email?: string; login?: string; displayName: string; isSuperAdmin?: boolean } | null>(null);
+  const [admin, setAdmin] = useState<{ email?: string; login?: string; displayName: string; isSuperAdmin?: boolean; accountType?: "STAFF" | "LEGACY_ADMIN" } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -261,7 +261,8 @@ export default function AdminPage() {
   }
 
   async function logout() {
-    await fetch("/api/account/logout", { method: "POST" });
+    const endpoint = admin?.accountType === "STAFF" ? "/api/staff/auth/logout" : "/api/account/logout";
+    await fetch(endpoint, { method: "POST" });
     setAdmin(null);
     setProducts([]);
     setOrders([]);
