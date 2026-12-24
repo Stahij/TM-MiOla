@@ -1,9 +1,8 @@
 export function hasSameOriginRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
-  // Requests from non-browser clients may omit Origin. Browser POST/fetch
-  // requests provide it; when present, it must match the externally visible
-  // scheme and host, not merely the hostname.
-  if (!origin) return true;
+  // Cookie-authenticated browser mutations must carry an Origin header.
+  // Non-browser integrations must use dedicated endpoints and credentials.
+  if (!origin) return false;
 
   const forwardedHost = request.headers.get("x-forwarded-host");
   const hostHeader = forwardedHost || request.headers.get("host");
