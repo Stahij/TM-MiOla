@@ -55,7 +55,9 @@ export async function POST(request: Request) {
     include: { customer: { select: { id: true, role: true, status: true } } },
   });
 
-  if (validated.startParam) {
+  // The fixed `signin` launch marker opens the Mini App without a pairing token.
+  // All other non-empty start parameters are treated as one-time account-link tokens.
+  if (validated.startParam && validated.startParam !== "signin") {
     const tokenHash = createHash("sha256").update(validated.startParam, "utf8").digest("hex");
     const linkToken = await prisma.maxMiniAppLinkToken.findUnique({
       where: { tokenHash },
