@@ -55,77 +55,72 @@ export async function POST(request: Request) {
     include: { customer: { select: { id: true, role: true, status: true } } },
   });
 
-  if (current) {
-    if (existing && existing.customerId !== current.customerId) {
-      return NextResponse.json({ error: "Этот профиль MAX уже привязан к другому аккаунту." }, { status: 409 });
-    }
-    await prisma.customerSocialIdentity.upsert({
-      where: { provider_providerUserId: { provider: "MAX_MINI_APP", providerUserId } },
-      create: {
-        customerId: current.customerId,
-        provider: "MAX_MINI_APP",
-        providerUserId,
-        displayName: validated.displayName,
-        username: validated.username,
-        avatarUrl: validated.avatarUrl,
-      },
-      update: {
-        displayName: validated.displayName,
-        username: validated.username,
-        avatarUrl: validated.avatarUrl,
-      },
-    });
-    return NextResponse.json({ status: "linked" });
-  }
-
-  if (!validated.startParam && existing && existing.customer.role === "CUSTOMER" && existing.customer.status === "ACTIVE") {
-    await createCustomerSession(existing.customer.id);
-    await getOrCreateCart(existing.customer.id);
-    return NextResponse.json({ status: "signed-in" });
-  }
-
   if (validated.startParam) {
     const tokenHash = createHash("sha256").update(validated.startParam, "utf8").digest("hex");
     const linkToken = await prisma.maxMiniAppLinkToken.findUnique({
       where: { tokenHash },
       include: { customer: { select: { id: true, role: true, status: true } } },
     });
-    if (linkToken && !linkToken.usedAt && linkToken.expiresAt > new Date()
-      && linkToken.customer.role === "CUSTOMER" && linkToken.customer.status === "ACTIVE") {
-      if (existing && existing.customerId !== linkToken.customerId) {
-        return NextResponse.json({ error: "Этот профиль MAX уже привязан к другому аккаунту." }, { status: 409 });
-      }
-      try {
-        await prisma.$transaction(async tx => {
-          const consumed = await tx.maxMiniAppLinkToken.updateMany({
-            where: { id: linkToken.id, usedAt: null, expiresAt: { gt: new Date() } },
-            data: { usedAt: new Date() },
-          });
-          if (consumed.count !== 1) throw new Error("MAX_LINK_TOKEN_ALREADY_USED");
-          await tx.customerSocialIdentity.upsert({
-            where: { provider_providerUserId: { provider: "MAX_MINI_APP", providerUserId } },
-            create: {
-              customerId: linkToken.customerId,
-              provider: "MAX_MINI_APP",
-              providerUserId,
-              displayName: validated.displayName,
-              username: validated.username,
-              avatarUrl: validated.avatarUrl,
-            },
-            update: {
-              displayName: validated.displayName,
-              username: validated.username,
-              avatarUrl: validated.avatarUrl,
-            },
-          });
+
+    if (!linkToken || linkToken.usedAt || linkToken.expiresAt <= new Date()
+      || linkToken.customer.role !== "CUSTOMER" || linkToken.customer.status !== "ACTIVE") {
+      return NextResponse.json({ error: "Ссылка для привязки MAX недействительна или истекла. Создайте новую в личном кабинете." }, { status: 409 });
+    }
+    if (current && current.customerId !== linkToken.customerId) {
+      return NextResponse.json({ error: "В этом браузере выполнен вход в другой аккаунт магазина. Выйдите и повторите привязку." }, { status: 409 });
+    }
+    if (existing && existing.customerId !== linkToken.customerId) {
+      return NextResponse.json({ error: "Этот профиль MAX уже привязан к другому аккаунту." }, { status: 409 });
+    }
+
+    try {
+      await prisma.$transaction(async tx => {
+        const consumed = await tx.maxMiniAppLinkToken.updateMany({
+          where: { id: linkToken.id, usedAt: null, expiresAt: { gt: new Date() } },
+          data: { usedAt: new Date() },
         });
+        if (consumed.count !== 1) throw new Error("MAX_LINK_TOKEN_ALREADY_USED");
+        await tx.customerSocialIdentity.upsert({
+          where: { provider_providerUserId: { provider: "MAX_MINI_APP", providerUserId } },
+          create: {
+            customerId: linkToken.customerId,
+            provider: "MAX_MINI_APP",
+            providerUserId,
+            displayName: validated.displayName,
+            username: validated.username,
+            avatarUrl: validated.avatarUrl,
+          },
+          update: {
+            displayName: validated.displayName,
+            username: validated.username,
+            avatarUrl: validated.avatarUrl,
+          },
+        });
+      });
+      if (!current) {
         await createCustomerSession(linkToken.customerId);
         await getOrCreateCart(linkToken.customerId);
-        return NextResponse.json({ status: "linked" });
-      } catch {
-        return NextResponse.json({ error: "Ссылка MAX уже использована или не может быть применена." }, { status: 409 });
       }
+      return NextResponse.json({ status: "linked" });
+    } catch {
+      return NextResponse.json({ error: "Ссылка MAX уже использована или не может быть применена." }, { status: 409 });
     }
+  }
+
+  if (current) {
+    if (existing?.customerId === current.customerId) {
+      return NextResponse.json({ status: "linked" });
+    }
+    return NextResponse.json({
+      error: "Для привязки MAX используйте кнопку «Подключить MAX» в личном кабинете магазина.",
+      code: "LINK_REQUIRED",
+    }, { status: 409 });
+  }
+
+  if (existing && existing.customer.role === "CUSTOMER" && existing.customer.status === "ACTIVE") {
+    await createCustomerSession(existing.customer.id);
+    await getOrCreateCart(existing.customer.id);
+    return NextResponse.json({ status: "signed-in" });
   }
 
   return NextResponse.json({
