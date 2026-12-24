@@ -32,7 +32,7 @@ export async function getCustomerSession() {
 
   const session = await prisma.customerSession.findUnique({
     where: { tokenHash: digest(token) },
-    include: { customer: { select: { id: true, email: true, displayName: true, phone: true, status: true, role: true, role: true } } },
+    include: { customer: { select: { id: true, email: true, displayName: true, phone: true, status: true, role: true } } },
   });
 
   if (!session || session.expiresAt <= new Date() || session.customer.status !== "ACTIVE") {
