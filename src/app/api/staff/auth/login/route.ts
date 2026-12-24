@@ -10,7 +10,7 @@ import { decryptTotpSecret, verifyTotp } from "@/lib/staff-auth-crypto";
 
 const input = z.object({
   login: z.string().regex(/^\\d{4}$/),
-  pin: z.string().regex(/^\\d{6}$/),
+  pin: z.string().regex(/^\\d{6}$/).optional(),
   totp: z.string().regex(/^\\d{6}$/).optional(),
 });
 
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
   const active = Boolean(staff && staff.status === "ACTIVE");
   const pinValid = Boolean(
-    staff && active && policy.requirePin && await bcrypt.compare(pin, staff.pinHash),
+    !policy.requirePin || Boolean(staff && active && pin && await bcrypt.compare(pin, staff.pinHash)),
   );
   let acceptedStep: number | null = null;
   let totpValid = !policy.requireTotp;
