@@ -19,6 +19,11 @@ enum CustomerStatus {
   BLOCKED
 }
 
+enum AccountRole {
+  CUSTOMER
+  ADMIN
+}
+
 enum OrderStatus {
   PLACED
   CONFIRMED
@@ -66,15 +71,6 @@ enum DeliveryStatus {
   DELIVERED
 }
 
-model AdminUser {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  displayName  String   @default("Администратор")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-}
-
 model AdminLoginThrottle {
   key             String   @id
   attempts         Int      @default(0)
@@ -91,6 +87,7 @@ model CustomerUser {
   passwordHash    String
   displayName     String
   phone           String?
+  role            AccountRole    @default(CUSTOMER)
   status          CustomerStatus @default(ACTIVE)
   emailVerifiedAt DateTime?
   createdAt       DateTime       @default(now())
