@@ -11,7 +11,7 @@ export function hasSameOriginRequest(request: Request): boolean {
   if (!host) return false;
 
   const forwardedProto = request.headers.get("x-forwarded-proto");
-  const protocol = (forwardedProto || new URL(request.url).protocol)
+  const protocol = (forwardedProto || new URL(request.url).protocol.replace(/:$/, ""))
     .split(",")[0]
     .trim()
     .toLowerCase();
@@ -19,7 +19,7 @@ export function hasSameOriginRequest(request: Request): boolean {
 
   try {
     const originUrl = new URL(origin);
-    const expectedOrigin = new URL(protocol + "//" + host).origin;
+    const expectedOrigin = new URL(protocol + "://" + host).origin;
     return originUrl.origin === expectedOrigin;
   } catch {
     return false;
