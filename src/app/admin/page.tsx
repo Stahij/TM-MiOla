@@ -117,11 +117,6 @@ export default function AdminPage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [setupRequired, setSetupRequired] = useState(false);
-  const [bootstrapEnabled, setBootstrapEnabled] = useState(false);
-  const [setupForm, setSetupForm] = useState({
-    email: "", displayName: "", password: "", token: "",
-  });
 
   async function load() {
     setLoading(true);
@@ -131,14 +126,10 @@ export default function AdminPage() {
       const meData = await meResponse.json().catch(() => ({}));
       if (!meResponse.ok) {
         setAdmin(null);
-        setSetupRequired(Boolean(meData.setupRequired));
-        setBootstrapEnabled(Boolean(meData.bootstrapEnabled));
         return;
       }
 
       setAdmin(meData.admin);
-      setSetupRequired(false);
-      setBootstrapEnabled(false);
       const [productsResponse, ordersResponse] = await Promise.all([
         fetch("/api/admin/products", { cache: "no-store" }),
         fetch("/api/admin/orders", { cache: "no-store" }),
@@ -159,64 +150,6 @@ export default function AdminPage() {
   }
 
   useEffect(() => { void load(); }, []);
-
-  async function login(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const form = new FormData(event.currentTarget);
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.error ?? "Не удалось войти.");
-        return;
-      }
-      setNotice("Вход выполнен.");
-      await load();
-    } catch {
-      setError("Сервер не ответил. Проверьте подключение и повторите попытку.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function bootstrap(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch("/api/admin/bootstrap", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-setup-token": setupForm.token,
-        },
-        body: JSON.stringify({
-          email: setupForm.email,
-          displayName: setupForm.displayName,
-          password: setupForm.password,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.error ?? "Не удалось создать администратора.");
-        return;
-      }
-      setSetupForm({ email: "", displayName: "", password: "", token: "" });
-      setNotice("Первая учётная запись создана. Выполнен вход.");
-      await load();
-    } catch {
-      setError("Сервер не ответил. Проверьте подключение и повторите попытку.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function createProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -328,7 +261,7 @@ export default function AdminPage() {
   }
 
   async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await fetch("/api/account/logout", { method: "POST" });
     setAdmin(null);
     setProducts([]);
     setOrders([]);
@@ -351,40 +284,15 @@ export default function AdminPage() {
   if (!admin) {
     return (
       <main className="admin-page">
-        <form className="admin-login" onSubmit={setupRequired && bootstrapEnabled ? bootstrap : login}>
+        <section className="admin-login">
           <Link className="admin-brand" href="/">ТМ MiOla</Link>
           <p className="eyebrow">Управление магазином</p>
-          {setupRequired ? (
-            <>
-              <h1>Первичная настройка</h1>
-              <p className="admin-muted">Создайте первую учётную запись владельца магазина. Она получает полный доступ к панели управления.</p>
-              {!bootstrapEnabled ? (
-                <div className="admin-setup-help" role="status">
-                  Первичная настройка пока выключена. В Render добавьте переменную <code>ADMIN_BOOTSTRAP_TOKEN</code> со случайным значением не короче 32 символов, затем откройте эту страницу снова.
-                </div>
-              ) : (
-                <>
-                  <label>Имя владельца<input value={setupForm.displayName} onChange={event => setSetupForm({ ...setupForm, displayName: event.target.value })} required minLength={2} maxLength={100} autoComplete="name" /></label>
-                  <label>Email<input type="email" value={setupForm.email} onChange={event => setSetupForm({ ...setupForm, email: event.target.value })} required maxLength={254} autoComplete="email" /></label>
-                  <label>Новый пароль<input type="password" value={setupForm.password} onChange={event => setSetupForm({ ...setupForm, password: event.target.value })} required minLength={14} maxLength={200} autoComplete="new-password" /></label>
-                  <p className="admin-hint">Используйте уникальный пароль длиной от 14 символов.</p>
-                  <label>Код первичной настройки<input type="password" value={setupForm.token} onChange={event => setSetupForm({ ...setupForm, token: event.target.value })} required minLength={32} autoComplete="off" /></label>
-                  <button disabled={busy}>{busy ? "Создаём учётную запись…" : "Создать администратора"}</button>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <h1>Вход в админ-панель</h1>
-              <label>Email<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
-              <label>Пароль<input name="password" type="password" autoComplete="current-password" required maxLength={200} /></label>
-              <button disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
-            </>
-          )}
+          <h1>Вход в административную кабину</h1>
+          <p className="admin-muted">Для входа используется обычная учётная запись с правами администратора. Отдельной регистрации и отдельной системы паролей нет.</p>
           {error && <p className="admin-error" role="alert">{error}</p>}
-          {notice && <p className="admin-success" role="status">{notice}</p>}
+          <Link className="admin-back-link" href="/account">Перейти к единому входу →</Link>
           <Link className="admin-back-link" href="/">Вернуться в магазин</Link>
-        </form>
+        </section>
       </main>
     );
   }
