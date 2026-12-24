@@ -35,16 +35,28 @@ test("rejects malformed Origin values", () => {
   assert.equal(hasSameOriginRequest(request), false);
 });
 
-test("uses the forwarded host when the application is behind a proxy", () => {
-  const request = new Request("https://internal:3000/api/account/login", {
+test("uses the forwarded host and protocol behind a TLS proxy", () => {
+  const request = new Request("http://internal:3000/api/account/login", {
     headers: {
       origin: "https://shop.example",
       host: "internal:3000",
       "x-forwarded-host": "shop.example",
+      "x-forwarded-proto": "https",
     },
   });
 
   assert.equal(hasSameOriginRequest(request), true);
+});
+
+test("rejects a request with a mismatched scheme even when the host matches", () => {
+  const request = new Request("https://shop.example/api/account/login", {
+    headers: {
+      origin: "http://shop.example",
+      host: "shop.example",
+    },
+  });
+
+  assert.equal(hasSameOriginRequest(request), false);
 });
 
 test("rejects an Origin header when no host can be established", () => {
