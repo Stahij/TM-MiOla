@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAdminSession } from "@/lib/session";
+import { getAdminSession } from "@/lib/customer-session";
 import { productInput } from "@/lib/validation";
 import { hasSameOriginRequest } from "@/lib/request-security";
 
