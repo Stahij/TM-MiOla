@@ -24,6 +24,7 @@ enum AccountRole {
 
 enum CustomerAuthProvider {
   TELEGRAM
+  VK_ID
 }
 enum OrderStatus {
   PLACED

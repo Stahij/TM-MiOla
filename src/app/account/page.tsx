@@ -90,6 +90,11 @@ export default function AccountPage() {
       linked: "Telegram успешно подключён к вашему аккаунту.",
       "signed-in": "Вход через Telegram выполнен.",
       forbidden: "Социальная авторизация доступна только покупателям.",
+      "vk-unavailable": "Вход через VK ID пока не настроен. Используйте email и пароль.",
+      "vk-failed": "Не удалось подтвердить вход через VK ID. Повторите попытку.",
+      "vk-link-required": "Сначала войдите или зарегистрируйтесь по email, затем подключите VK ID в личном кабинете.",
+      "vk-linked": "VK ID успешно подключён к вашему аккаунту.",
+      "vk-signed-in": "Вход через VK ID выполнен.",
     };
     if (result && messages[result]) setSocialMessage(messages[result]);
   }, []);
@@ -229,6 +234,7 @@ export default function AccountPage() {
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary">Продолжить</button>
                 <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Продолжить с Telegram</a>
+                <a className="commerce-quiet-button" href="/api/account/social/vk/start">Продолжить с VK ID</a>
                 {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <button type="button" className="commerce-quiet-button" onClick={() => { setStep("register"); setError(""); setIdentifier(""); }}>Создать аккаунт покупателя</button>
               </form>
@@ -241,6 +247,7 @@ export default function AccountPage() {
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
                 <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Войти через Telegram</a>
+                <a className="commerce-quiet-button" href="/api/account/social/vk/start">Войти через VK ID</a>
                 {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <Link className="commerce-back" href="/account/forgot-password">Забыли пароль?</Link>
                 <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
@@ -291,7 +298,7 @@ export default function AccountPage() {
       <div className="commerce-shell">
         <div className="commerce-page-head">
           <div><Link className="commerce-back" href="/">← В магазин</Link><p className="eyebrow">Личный кабинет</p><h1>Здравствуйте, {customer.displayName}</h1><p className="commerce-muted">{customer.email}{customer.phone ? " · " + customer.phone : ""}</p></div>
-          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
+          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a><button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
         </div>
         <section className="commerce-panel">
           {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
