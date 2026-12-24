@@ -117,16 +117,7 @@ export async function POST(request: Request) {
     }
   }
 
-  if (staff && active && policy.requireTotp && (!staff.totp?.enabledAt || !staff.totp.encryptedSecret)) {
-    await recordFailure(key, now);
-    await audit(staff.id, "STAFF_LOGIN", "TOTP_NOT_ENROLLED", request);
-    return NextResponse.json(
-      { error: "Для этой учётной записи не настроен Яндекс Ключ. Обратитесь к владельцу.", code: "TOTP_ENROLLMENT_REQUIRED" },
-      { status: 409, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  if (!staff || !active || !pinValid || !totpValid) {
+  if (!staff || !active || !pinValid) {
     await recordFailure(key, now);
     await audit(staff?.id ?? null, "STAFF_LOGIN", "FAILURE", request);
     return NextResponse.json(
@@ -135,12 +126,21 @@ export async function POST(request: Request) {
     );
   }
 
-  if (policy.requireTotp && acceptedStep === null) {
+  if (policy.requireTotp && (!staff.totp?.enabledAt || !staff.totp.encryptedSecret)) {
     await recordFailure(key, now);
     await audit(staff.id, "STAFF_LOGIN", "TOTP_NOT_ENROLLED", request);
     return NextResponse.json(
       { error: "Для этой учётной записи не настроен Яндекс Ключ. Обратитесь к владельцу.", code: "TOTP_ENROLLMENT_REQUIRED" },
       { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (!totpValid) {
+    await recordFailure(key, now);
+    await audit(staff.id, "STAFF_LOGIN", "FAILURE", request);
+    return NextResponse.json(
+      { error: "Неверные данные для входа или доступ временно ограничен." },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }
 
