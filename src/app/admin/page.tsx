@@ -107,7 +107,7 @@ const dateTime = (value: string) =>
   new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
 
 export default function AdminPage() {
-  const [admin, setAdmin] = useState<{ email: string; displayName: string } | null>(null);
+  const [admin, setAdmin] = useState<{ email?: string; login?: string; displayName: string; isSuperAdmin?: boolean; accountType?: "STAFF" | "LEGACY_ADMIN" } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -261,7 +261,8 @@ export default function AdminPage() {
   }
 
   async function logout() {
-    await fetch("/api/account/logout", { method: "POST" });
+    const endpoint = admin?.accountType === "STAFF" ? "/api/staff/auth/logout" : "/api/account/logout";
+    await fetch(endpoint, { method: "POST" });
     setAdmin(null);
     setProducts([]);
     setOrders([]);
@@ -301,8 +302,8 @@ export default function AdminPage() {
     <main className="admin-page">
       <header className="admin-top">
         <Link className="admin-brand" href="/">ТМ MiOla</Link>
-        <span className="admin-user">{admin.displayName} · {admin.email}</span>
-        <button className="admin-logout" type="button" onClick={logout}>Выйти</button>
+        <span className="admin-user">{admin.displayName} · {admin.email ?? ("логин " + (admin.login ?? ""))}</span>
+        {admin.isSuperAdmin && <Link className="admin-logout" href="/admin/staff">Сотрудники</Link>}\n        <button className="admin-logout" type="button" onClick={logout}>Выйти</button>
       </header>
 
       <div className="admin-workspace">

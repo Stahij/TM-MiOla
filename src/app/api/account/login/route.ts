@@ -8,20 +8,25 @@ import { getOrCreateCart } from "@/lib/cart";
 import { hasSameOriginRequest } from "@/lib/request-security";
 
 const input = z.object({
-  email: z.string().email().max(254),
+  identifier: z.string().trim().min(3).max(254),
   password: z.string().min(1).max(200),
-  access: z.enum(["CUSTOMER", "ADMIN"]).default("CUSTOMER"),
 });
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 5;
 const LOCK_MS = 15 * 60 * 1000;
 
-function throttleKey(email: string, request: Request): string {
+function throttleKey(identifier: string, request: Request): string {
   const ip = request.headers.get("cf-connecting-ip")
     || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
     || "unknown";
-  return createHash("sha256").update(email + "|" + ip).digest("hex");
+  return createHash("sha256").update(identifier.toLowerCase() + "|" + ip).digest("hex");
+}
+
+function phoneCandidates(value: string): string[] {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length < 7 || digits.length > 15) return [];
+  return Array.from(new Set([value, digits, "+" + digits]));
 }
 
 async function recordFailure(key: string, now: Date) {
@@ -34,7 +39,6 @@ async function recordFailure(key: string, now: Date) {
     });
     return;
   }
-
   const attempts = current.attempts + 1;
   await prisma.adminLoginThrottle.update({
     where: { key },
@@ -55,11 +59,18 @@ export async function POST(request: Request) {
 
   const parsed = input.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Введите корректный email и пароль." }, { status: 400 });
+    return NextResponse.json({ error: "Введите email или телефон и пароль." }, { status: 400 });
   }
 
-  const email = parsed.data.email.trim().toLowerCase();
-  const key = throttleKey(email, request);
+  const identifier = parsed.data.identifier.trim();
+  const isEmail = identifier.includes("@");
+  const matches = await prisma.customerUser.findMany({
+    where: isEmail
+      ? { email: identifier.toLowerCase() }
+      : { phone: { in: phoneCandidates(identifier) } },
+    take: 2,
+  });
+  const key = throttleKey(identifier, request);
   const now = new Date();
   const throttle = await prisma.adminLoginThrottle.findUnique({ where: { key } });
   if (throttle?.lockedUntil && throttle.lockedUntil > now) {
@@ -70,20 +81,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const account = await prisma.customerUser.findUnique({ where: { email } });
+  const account = matches.length === 1 ? matches[0] : null;
   const passwordValid = Boolean(
     account && account.status === "ACTIVE" && await bcrypt.compare(parsed.data.password, account.passwordHash),
   );
-  const accessAllowed = Boolean(account && (parsed.data.access !== "ADMIN" || account.role === "ADMIN"));
-
-  if (!account || !passwordValid || !accessAllowed) {
+  if (!account || !passwordValid) {
     await recordFailure(key, now);
-    return NextResponse.json({
-      error: parsed.data.access === "ADMIN" && passwordValid
-        ? "У этой учётной записи нет прав администратора."
-        : "Неверный email или пароль.",
-    }, { status: parsed.data.access === "ADMIN" && passwordValid ? 403 : 401,
-      headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "Неверный email/телефон или пароль." }, {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   await prisma.adminLoginThrottle.deleteMany({ where: { key } });

@@ -13,17 +13,14 @@ enum ProductStatus {
   HIDDEN
   ARCHIVED
 }
-
 enum CustomerStatus {
   ACTIVE
   BLOCKED
 }
-
 enum AccountRole {
   CUSTOMER
   ADMIN
 }
-
 enum OrderStatus {
   PLACED
   CONFIRMED
@@ -34,7 +31,6 @@ enum OrderStatus {
   COMPLETED
   CANCELLED
 }
-
 enum PaymentMethod {
   BANK_CARD
   SBP
@@ -44,7 +40,6 @@ enum PaymentMethod {
   CASH_ON_DELIVERY
   BANK_TRANSFER
 }
-
 enum PaymentStatus {
   UNPAID
   PENDING
@@ -52,7 +47,6 @@ enum PaymentStatus {
   FAILED
   REFUNDED
 }
-
 enum DeliveryMethod {
   RUSSIAN_POST
   CDEK
@@ -63,289 +57,276 @@ enum DeliveryMethod {
   BELPOCHTA
   OTHER
 }
-
 enum DeliveryStatus {
   NOT_ASSIGNED
   PREPARING
   SHIPPED
   DELIVERED
 }
-
 model AdminLoginThrottle {
-  key             String   @id
-  attempts         Int      @default(0)
+  key String @id
+  attempts Int @default(0)
   windowStartedAt DateTime
-  lockedUntil      DateTime?
-  updatedAt       DateTime @updatedAt
-
+  lockedUntil DateTime?
+  updatedAt DateTime @updatedAt
   @@index([updatedAt])
 }
-
 model CustomerUser {
-  id              String         @id @default(cuid())
-  email           String         @unique
-  passwordHash    String
-  displayName     String
-  phone           String?
-  role            AccountRole    @default(CUSTOMER)
-  status          CustomerStatus @default(ACTIVE)
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  displayName String
+  phone String?
+  role AccountRole @default(CUSTOMER)
+  status CustomerStatus @default(ACTIVE)
   emailVerifiedAt DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  sessions        CustomerSession[]
-  addresses       CustomerAddress[]
-  cart            Cart?
-  orders          CustomerOrder[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions CustomerSession[]
+  addresses CustomerAddress[]
+  cart Cart?
+  orders CustomerOrder[]
 }
-
 model CustomerSession {
-  id         String       @id @default(cuid())
+  id String @id @default(cuid())
   customerId String
-  tokenHash  String       @unique
-  expiresAt  DateTime
-  createdAt  DateTime     @default(now())
-  customer   CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
   @@index([customerId, expiresAt])
   @@index([expiresAt])
 }
-
 model CustomerAddress {
-  id            String       @id @default(cuid())
-  customerId    String
-  label         String       @default("Основной")
+  id String @id @default(cuid())
+  customerId String
+  label String @default("Основной")
   recipientName String
-  phone         String?
-  country       String
-  region        String?
-  city          String
-  postalCode    String?
-  addressLine1  String
-  addressLine2  String?
-  isDefault     Boolean      @default(false)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  customer      CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
+  phone String?
+  country String
+  region String?
+  city String
+  postalCode String?
+  addressLine1 String
+  addressLine2 String?
+  isDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
   @@index([customerId, isDefault])
 }
-
 model Product {
-  id             String        @id @default(cuid())
-  name           String
-  slug           String        @unique
-  description    String        @default("")
-  priceMinor     Int
-  currency       String        @default("RUB")
-  category       String
-  materials      String        @default("")
-  dimensions     String        @default("")
-  weightGrams    Int?
-  status         ProductStatus @default(DRAFT)
-  stock          Int           @default(0)
-  madeToOrder    Boolean       @default(false)
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  images         ProductImage[]
-  cartItems      CartItem[]
-  orderItems     OrderItem[]
-
+  id String @id @default(cuid())
+  name String
+  slug String @unique
+  description String @default("")
+  priceMinor Int
+  currency String @default("RUB")
+  category String
+  materials String @default("")
+  dimensions String @default("")
+  weightGrams Int?
+  status ProductStatus @default(DRAFT)
+  stock Int @default(0)
+  madeToOrder Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  images ProductImage[]
+  cartItems CartItem[]
+  orderItems OrderItem[]
   @@index([status, category])
   @@index([createdAt])
 }
-
 model ProductImage {
-  id        String   @id @default(cuid())
+  id String @id @default(cuid())
   productId String
-  url       String
-  alt       String   @default("")
-  position  Int      @default(0)
+  url String
+  alt String @default("")
+  position Int @default(0)
   createdAt DateTime @default(now())
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   @@index([productId, position])
 }
-
 model Cart {
-  id             String       @id @default(cuid())
-  customerId     String?      @unique
-  guestTokenHash String?      @unique
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  customer       CustomerUser? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  items          CartItem[]
-}
-
-model CartItem {
-  id        String   @id @default(cuid())
-  cartId    String
-  productId String
-  quantity  Int      @default(1)
+  id String @id @default(cuid())
+  customerId String? @unique
+  guestTokenHash String? @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-
+  customer CustomerUser? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+model CartItem {
+  id String @id @default(cuid())
+  cartId String
+  productId String
+  quantity Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   @@unique([cartId, productId])
   @@index([productId])
 }
-
 model CustomerOrder {
-  id                  String         @id @default(cuid())
-  orderNumber         String         @unique
-  customerId          String
-  status              OrderStatus    @default(PLACED)
-  paymentMethod       PaymentMethod
-  paymentStatus       PaymentStatus  @default(UNPAID)
-  deliveryMethod      DeliveryMethod
-  deliveryStatus      DeliveryStatus @default(NOT_ASSIGNED)
-  currency            String
-  subtotalMinor       Int
-  deliveryMinor       Int            @default(0)
-  deliveryCostPending Boolean        @default(true)
-  totalMinor          Int
-  recipientName       String
-  customerEmail       String
-  customerPhone       String?
-  country             String?
-  region              String?
-  city                String?
-  postalCode          String?
-  addressLine1        String?
-  addressLine2        String?
-  customerComment     String?
-  adminNote            String?
-  createdAt            DateTime       @default(now())
-  updatedAt            DateTime       @updatedAt
-  customer             CustomerUser  @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  items                OrderItem[]
-  statusHistory        OrderStatusEvent[]
-  payments             OrderPayment[]
-
+  id String @id @default(cuid())
+  orderNumber String @unique
+  customerId String
+  status OrderStatus @default(PLACED)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(UNPAID)
+  deliveryMethod DeliveryMethod
+  deliveryStatus DeliveryStatus @default(NOT_ASSIGNED)
+  currency String
+  subtotalMinor Int
+  deliveryMinor Int @default(0)
+  deliveryCostPending Boolean @default(true)
+  totalMinor Int
+  recipientName String
+  customerEmail String
+  customerPhone String?
+  country String?
+  region String?
+  city String?
+  postalCode String?
+  addressLine1 String?
+  addressLine2 String?
+  customerComment String?
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+  statusHistory OrderStatusEvent[]
+  payments OrderPayment[]
   @@index([customerId, createdAt])
   @@index([status, createdAt])
   @@index([paymentStatus])
 }
-
 model OrderItem {
-  id             String        @id @default(cuid())
-  orderId        String
-  productId      String?
-  productName    String
-  productSlug    String
+  id String @id @default(cuid())
+  orderId String
+  productId String?
+  productName String
+  productSlug String
   unitPriceMinor Int
-  quantity       Int
-  currency       String
-  order           CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product         Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
-
+  quantity Int
+  currency String
+  order CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   @@index([orderId])
   @@index([productId])
 }
-
 model OrderStatusEvent {
-  id        String        @id @default(cuid())
-  orderId   String
-  status    OrderStatus
-  note      String?
-  createdAt DateTime      @default(now())
-  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id String @id @default(cuid())
+  orderId String
+  status OrderStatus
+  note String?
+  createdAt DateTime @default(now())
+  order CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   @@index([orderId, createdAt])
 }
-
 model OrderPayment {
-  id          String         @id @default(cuid())
-  orderId     String
-  method      PaymentMethod
-  status      PaymentStatus  @default(UNPAID)
+  id String @id @default(cuid())
+  orderId String
+  method PaymentMethod
+  status PaymentStatus @default(UNPAID)
   amountMinor Int
-  currency    String
-  provider    String?
+  currency String
+  provider String?
   externalRef String?
   confirmedAt DateTime?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  order       CustomerOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  order CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   @@index([orderId, createdAt])
 }
-
+enum StaffPermission {
+  DASHBOARD_READ
+  PRODUCTS_READ
+  PRODUCTS_WRITE
+  ORDERS_READ
+  ORDERS_WRITE
+}
 enum StaffAccountStatus {
   ACTIVE
   BLOCKED
   DISABLED
 }
-
 model StaffAccount {
-  id                    String             @id @default(cuid())
-  login                 String             @unique @db.Char(4)
-  displayName           String
-  pinHash               String
-  status                StaffAccountStatus @default(ACTIVE)
-  isSuperAdmin          Boolean            @default(false)
-  requireLoginOverride  Boolean?
-  requirePinOverride    Boolean?
-  requireTotpOverride   Boolean?
-  createdAt             DateTime           @default(now())
-  updatedAt             DateTime           @updatedAt
-  totp                  StaffTotpCredential?
-  sessions              StaffSession[]
+  id String @id @default(cuid())
+  login String @unique @db.Char(4)
+  displayName String
+  pinHash String
+  status StaffAccountStatus @default(ACTIVE)
+  isSuperAdmin Boolean @default(false)
+  requireLoginOverride Boolean?
+  requirePinOverride Boolean?
+  requireTotpOverride Boolean?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  totp StaffTotpCredential?
+  sessions StaffSession[]
+  permissions StaffPermissionGrant[]
   @@index([status, createdAt])
 }
-
 model StaffTotpCredential {
-  id                String       @id @default(cuid())
-  staffId           String       @unique
-  encryptedSecret   String?
-  enabledAt         DateTime?
-  lastAcceptedStep  BigInt?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  staff             StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  id String @id @default(cuid())
+  staffId String @unique
+  encryptedSecret String?
+  enabledAt DateTime?
+  lastAcceptedStep BigInt?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  staff StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
 }
-
 model StaffSession {
-  id          String       @id @default(cuid())
-  staffId     String
-  tokenHash   String       @unique
-  expiresAt   DateTime
-  revokedAt   DateTime?
-  createdAt   DateTime     @default(now())
-  staff       StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  id String @id @default(cuid())
+  staffId String
+  tokenHash String @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  staff StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
   @@index([staffId, expiresAt])
   @@index([expiresAt])
 }
-
 model StaffAuthPolicy {
-  id                String   @id @default("global")
-  requireLogin      Boolean  @default(true)
-  requirePin        Boolean  @default(true)
-  requireTotp       Boolean  @default(true)
-  updatedAt         DateTime @updatedAt
-  updatedByStaffId  String?
+  id String @id @default("global")
+  requireLogin Boolean @default(true)
+  requirePin Boolean @default(true)
+  requireTotp Boolean @default(true)
+  updatedAt DateTime @updatedAt
+  updatedByStaffId String?
 }
-
 model StaffAuthAudit {
-  id             String   @id @default(cuid())
-  actorStaffId   String?
-  targetStaffId  String?
-  action         String
-  outcome        String?
-  ipAddress      String?
-  userAgent      String?
-  details        Json?
-  createdAt      DateTime @default(now())
+  id String @id @default(cuid())
+  actorStaffId String?
+  targetStaffId String?
+  action String
+  outcome String?
+  ipAddress String?
+  userAgent String?
+  details Json?
+  createdAt DateTime @default(now())
   @@index([actorStaffId, createdAt])
   @@index([targetStaffId, createdAt])
   @@index([action, createdAt])
 }
-
 model StaffLoginThrottle {
-  key             String   @id
-  attempts         Int      @default(0)
+  key String @id
+  attempts Int @default(0)
   windowStartedAt DateTime
-  lockedUntil     DateTime?
-  updatedAt       DateTime @updatedAt
+  lockedUntil DateTime?
+  updatedAt DateTime @updatedAt
   @@index([updatedAt])
+}
+model StaffPermissionGrant {
+  staffId String
+  permission StaffPermission
+  grantedAt DateTime @default(now())
+  grantedBy String?
+  staff StaffAccount @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  @@id([staffId, permission])
+  @@index([permission])
 }
