@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { OrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getAdminSession } from "@/lib/session";
+import { getAdminSession } from "@/lib/customer-session";
 import { hasSameOriginRequest } from "@/lib/request-security";
 
 type Context = { params: Promise<{ id: string }> };
