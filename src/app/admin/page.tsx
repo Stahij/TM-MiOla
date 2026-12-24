@@ -414,7 +414,7 @@ export default function AdminPage() {
               <p className="eyebrow">Панель владельца</p>
               <h1>{section === "overview" ? "Обзор магазина" : section === "orders" ? "Заказы" : "Каталог изделий"}</h1>
             </div>
-            <Link href="/" className="admin-store-link">Открыть магазин ↗</Link>
+            <div className="admin-header-links"><Link href="/admin/studio" className="admin-store-link">✧ AI Studio</Link><Link href="/" className="admin-store-link">Открыть магазин ↗</Link></div>
           </div>
 
           {error && <p className="admin-error admin-notice" role="alert">{error}</p>}
