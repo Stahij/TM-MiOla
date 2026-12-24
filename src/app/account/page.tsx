@@ -202,7 +202,7 @@ export default function AccountPage() {
     }
     try {
       const target = new URL(configuredUrl);
-      target.searchParams.delete("startapp");
+      target.searchParams.set("startapp", "signin");
       window.location.assign(target.toString());
     } catch {
       setSocialMessage("Некорректная ссылка мини-приложения MAX. Обратитесь к владельцу магазина.");
