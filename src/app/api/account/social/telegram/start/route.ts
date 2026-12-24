@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getCustomerSession } from "@/lib/customer-session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,8 +48,5 @@ export async function GET() {
     code_challenge_method: "S256",
   }).toString();
 
-  // The callback uses the existing customer session to link a new identity;
-  // otherwise it signs in only an identity that was linked previously.
-  await getCustomerSession();
   return NextResponse.redirect(url);
 }
