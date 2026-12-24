@@ -72,8 +72,8 @@ test("rejects an Origin header when no host can be established", () => {
   assert.equal(hasSameOriginRequest(request), false);
 });
 
-test("allows requests without an Origin header for non-browser clients", () => {
+test("rejects requests without an Origin header", () => {
   const request = new Request("https://shop.example/api/account/login");
 
-  assert.equal(hasSameOriginRequest(request), true);
+  assert.equal(hasSameOriginRequest(request), false);
 });
