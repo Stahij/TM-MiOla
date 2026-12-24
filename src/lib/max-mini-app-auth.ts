@@ -10,6 +10,7 @@ export type ValidatedMaxInitData = {
   avatarUrl: string | null;
   authDate: number;
   payloadHash: string;
+  startParam: string | null;
 };
 
 export function validateMaxInitData(
@@ -80,5 +81,6 @@ export function validateMaxInitData(
     avatarUrl,
     authDate,
     payloadHash: createHash("sha256").update(initData, "utf8").digest("hex"),
+    startParam: params.get("start_param"),
   };
 }
