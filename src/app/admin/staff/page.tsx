@@ -32,6 +32,7 @@ export default function StaffManagementPage() {
   const [name,setName]=useState("");
   const [created,setCreated]=useState<{login:string;pin:string;secret:string;uri:string}|null>(null);
   const [totpTarget,setTotpTarget]=useState<string|null>(null);
+  const [pinReset,setPinReset]=useState<{staffId:string;pin:string}|null>(null);
   const [totp,setTotp]=useState<{secret:string;uri:string}|null>(null);
   const [code,setCode]=useState("");
   const [error,setError]=useState("");
@@ -94,6 +95,18 @@ export default function StaffManagementPage() {
       if(!response.ok) throw new Error(data.error??"Недопустимая политика.");
       setPolicy(data.policy);setNotice("Глобальная политика обновлена.");
     } catch(e){setError(e instanceof Error?e.message:"Ошибка сохранения политики.");}
+    finally{setBusy(false);}
+  }
+
+  async function resetPin(id:string) {
+    setError("");setNotice("");setPinReset(null);setBusy(true);
+    try {
+      const response=await fetch("/api/admin/staff/"+id+"/pin",{method:"POST"});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error??"Не удалось сбросить PIN.");
+      setPinReset({staffId:id,pin:data.temporaryPin});
+      setNotice(data.message);
+    } catch(e){setError(e instanceof Error?e.message:"Ошибка сброса PIN.");}
     finally{setBusy(false);}
   }
 
@@ -174,9 +187,11 @@ export default function StaffManagementPage() {
               <p className="admin-hint">Сервер не позволит отключить идентификатор логина или оставить сотрудника без PIN и TOTP. Для суперадминистратора действуют обязательные PIN + TOTP.</p>
               <div className="staff-card-actions">
                 <span className="admin-hint">Яндекс Ключ: {item.totp?.enabledAt?"подтверждён":"не привязан"}</span>
-                <button type="button" className="admin-logout" onClick={()=>void resetTotp(item.id)}>Сбросить / настроить ключ</button>
+                <button type="button" className="admin-logout" disabled={busy} onClick={()=>void resetPin(item.id)}>Сбросить PIN</button>
+                <button type="button" className="admin-logout" disabled={busy} onClick={()=>void resetTotp(item.id)}>Сбросить / настроить ключ</button>
                 <button type="button" disabled={busy} onClick={()=>void saveStaff(item.id)}>Сохранить сотрудника</button>
               </div>
+              {pinReset?.staffId===item.id&&<div className="staff-credentials"><h3>Новый временный PIN — показывается один раз</h3><p>PIN: <code>{pinReset.pin}</code></p><p>Передайте его сотруднику по защищённому каналу. После входа сотруднику потребуется сменить PIN.</p></div>}
               {totpTarget===item.id&&totp&&<div className="staff-credentials">
                 <h3>Новый секрет Яндекс Ключ</h3><p>Секрет: <code>{totp.secret}</code></p><p>URI: <code>{totp.uri}</code></p>
                 <label>Шестизначный код<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>
