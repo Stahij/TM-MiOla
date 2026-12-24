@@ -28,7 +28,7 @@ export function decryptTotpSecret(payload: string): string {
 
 function decodeBase32(value: string): Buffer {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const normalized = value.toUpperCase().replace(/=+$/g, "").replace(/\\s/g, "");
+  const normalized = value.toUpperCase().replace(/=+$/g, "").replace(/\s/g, "");
   let bits = "";
   for (const char of normalized) {
     const index = alphabet.indexOf(char);
@@ -57,7 +57,7 @@ function totpAt(secret: string, step: number): string {
 }
 
 export function verifyTotp(secret: string, suppliedCode: string, now = Date.now()): number | null {
-  if (!/^\\d{6}$/.test(suppliedCode)) return null;
+  if (!/^\d{6}$/.test(suppliedCode)) return null;
   const currentStep = Math.floor(now / 30_000);
   for (const step of [currentStep - 1, currentStep, currentStep + 1]) {
     const expected = Buffer.from(totpAt(secret, step));
