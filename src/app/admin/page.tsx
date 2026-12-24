@@ -304,6 +304,7 @@ export default function AdminPage() {
         <Link className="admin-brand" href="/">ТМ MiOla</Link>
         <span className="admin-user">{admin.displayName} · {admin.email ?? ("логин " + (admin.login ?? ""))}</span>
         {admin.isSuperAdmin && <Link className="admin-logout" href="/admin/staff">Сотрудники</Link>}\n        <button className="admin-logout" type="button" onClick={logout}>Выйти</button>
+      {admin?.isSuperAdmin && <Link className="admin-logout" href="/admin/studio">AI Studio</Link>}
       </header>
 
       <div className="admin-workspace">
