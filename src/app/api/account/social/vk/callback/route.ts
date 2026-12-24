@@ -39,12 +39,11 @@ export async function GET(request: Request) {
   }
 
   const clientId = process.env.VK_ID_CLIENT_ID;
-  const clientSecret = process.env.VK_ID_CLIENT_SECRET;
   const redirectUri = process.env.VK_ID_REDIRECT_URI
     || (process.env.NEXT_PUBLIC_SITE_URL
       ? new URL("/api/account/social/vk/callback", process.env.NEXT_PUBLIC_SITE_URL).toString()
       : "");
-  if (!clientId || !clientSecret || !redirectUri) return fail("vk-unavailable");
+  if (!clientId || !redirectUri) return fail("vk-unavailable");
 
   try {
     const tokenUrl = new URL("https://id.vk.ru/oauth2/auth");
