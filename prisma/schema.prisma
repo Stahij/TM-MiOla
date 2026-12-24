@@ -25,6 +25,7 @@ enum AccountRole {
 enum CustomerAuthProvider {
   TELEGRAM
   VK_ID
+  MAX_MINI_APP
 }
 enum OrderStatus {
   PLACED
@@ -90,6 +91,7 @@ model CustomerUser {
   sessions CustomerSession[]
   passwordResetTokens CustomerPasswordResetToken[]
   socialIdentities CustomerSocialIdentity[]
+  maxMiniAppLinkTokens MaxMiniAppLinkToken[]
   addresses CustomerAddress[]
   cart Cart?
   orders CustomerOrder[]
@@ -362,4 +364,26 @@ model CustomerSocialIdentity {
   customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
   @@unique([provider, providerUserId])
   @@index([customerId, provider])
+}
+
+
+model MaxMiniAppAuthUse {
+  id String @id @default(cuid())
+  payloadHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+}
+
+
+model MaxMiniAppLinkToken {
+  id String @id @default(cuid())
+  customerId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@index([customerId, expiresAt])
+  @@index([expiresAt])
 }
