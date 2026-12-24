@@ -140,6 +140,6 @@
   .commerce-auth-art { min-height: 86px; padding: 16px 18px; display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; border-right: 0; border-bottom: 1px solid rgba(120,91,76,.2); }
   .commerce-auth-illustration { display: none; }
   .commerce-auth-art-caption { text-align: left; }
-  .commerce-auth-art-caption strong { font: 600 16px/1.2 inherit; }
+  .commerce-auth-art-caption strong { font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; }
   .commerce-auth-content { padding: 24px 20px 26px; }
 }
