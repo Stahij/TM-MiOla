@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-const COOKIE_NAME = "miola_customer_session";
+const COOKIE_NAME = "miola_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 function digest(value: string) {
@@ -32,7 +32,7 @@ export async function getCustomerSession() {
 
   const session = await prisma.customerSession.findUnique({
     where: { tokenHash: digest(token) },
-    include: { customer: { select: { id: true, email: true, displayName: true, phone: true, status: true } } },
+    include: { customer: { select: { id: true, email: true, displayName: true, phone: true, status: true, role: true } } },
   });
 
   if (!session || session.expiresAt <= new Date() || session.customer.status !== "ACTIVE") {
@@ -46,6 +46,7 @@ export async function getCustomerSession() {
     email: session.customer.email,
     displayName: session.customer.displayName,
     phone: session.customer.phone,
+    role: session.customer.role,
   };
 }
 
@@ -56,4 +57,10 @@ export async function destroyCustomerSession() {
     await prisma.customerSession.deleteMany({ where: { tokenHash: digest(token) } });
   }
   jar.delete(COOKIE_NAME);
+}
+
+export async function getAdminSession() {
+  const session = await getCustomerSession();
+  if (!session || session.role !== "ADMIN") return null;
+  return { adminId: session.customerId };
 }
