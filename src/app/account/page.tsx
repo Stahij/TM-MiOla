@@ -50,6 +50,7 @@ export default function AccountPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [socialMessage, setSocialMessage] = useState("");
 
   async function loadCustomer() {
     try {
@@ -78,6 +79,20 @@ export default function AccountPage() {
   }
 
   useEffect(() => { void loadCustomer(); }, []);
+
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get("social");
+    const messages: Record<string, string> = {
+      unavailable: "Вход через Telegram пока не настроен. Используйте email и пароль.",
+      failed: "Не удалось подтвердить вход через Telegram. Повторите попытку.",
+      "link-required": "Сначала войдите или зарегистрируйтесь по email, затем подключите Telegram в личном кабинете.",
+      "already-linked": "Этот Telegram уже привязан к другому аккаунту.",
+      linked: "Telegram успешно подключён к вашему аккаунту.",
+      "signed-in": "Вход через Telegram выполнен.",
+      forbidden: "Социальная авторизация доступна только покупателям.",
+    };
+    if (result && messages[result]) setSocialMessage(messages[result]);
+  }, []);
 
   function continueFromIdentifier(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -213,6 +228,8 @@ export default function AccountPage() {
                 </label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary">Продолжить</button>
+                <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Продолжить с Telegram</a>
+                {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <button type="button" className="commerce-quiet-button" onClick={() => { setStep("register"); setError(""); setIdentifier(""); }}>Создать аккаунт покупателя</button>
               </form>
             )}
@@ -223,6 +240,8 @@ export default function AccountPage() {
                 <label>Пароль<input type="password" required minLength={1} maxLength={200} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
+                <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Войти через Telegram</a>
+                {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <Link className="commerce-back" href="/account/forgot-password">Забыли пароль?</Link>
                 <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
               </form>
@@ -272,9 +291,10 @@ export default function AccountPage() {
       <div className="commerce-shell">
         <div className="commerce-page-head">
           <div><Link className="commerce-back" href="/">← В магазин</Link><p className="eyebrow">Личный кабинет</p><h1>Здравствуйте, {customer.displayName}</h1><p className="commerce-muted">{customer.email}{customer.phone ? " · " + customer.phone : ""}</p></div>
-          <button className="commerce-quiet-button" onClick={logout}>Выйти</button>
+          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
         </div>
         <section className="commerce-panel">
+          {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
           <div className="commerce-section-head"><h2>Мои заказы</h2><Link href="/catalog">Перейти в каталог</Link></div>
           {customer.orders.length === 0 ? <div className="commerce-empty"><h3>Заказов пока нет</h3><p>Когда вы оформите покупку, здесь появится её статус и состав.</p><Link className="commerce-primary-link" href="/catalog">Открыть каталог</Link></div> :
             <div className="commerce-orders">{customer.orders.map(order => <article className="commerce-order" key={order.id}>
