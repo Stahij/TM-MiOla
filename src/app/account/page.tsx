@@ -51,6 +51,7 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [socialMessage, setSocialMessage] = useState("");
+  const [linkingMax, setLinkingMax] = useState(false);
 
   async function loadCustomer() {
     try {
@@ -190,6 +191,30 @@ export default function AccountPage() {
     }
   }
 
+  async function startMaxLink() {
+    const configuredUrl = process.env.NEXT_PUBLIC_MAX_MINI_APP_URL;
+    if (!configuredUrl) {
+      setSocialMessage("Ссылка мини-приложения MAX ещё не настроена.");
+      return;
+    }
+    setLinkingMax(true);
+    try {
+      const response = await fetch("/api/account/social/max/link", { method: "POST", cache: "no-store" });
+      const data = await response.json() as { startParam?: string; error?: string };
+      if (!response.ok || !data.startParam) {
+        setSocialMessage(data.error || "Не удалось создать защищённую ссылку для MAX.");
+        return;
+      }
+      const target = new URL(configuredUrl);
+      target.searchParams.set("startapp", data.startParam);
+      window.location.assign(target.toString());
+    } catch {
+      setSocialMessage("Не удалось создать ссылку для MAX. Попробуйте ещё раз.");
+    } finally {
+      setLinkingMax(false);
+    }
+  }
+
   async function logout() {
     const endpoint = customer?.role === "ADMIN" ? "/api/account/logout" : "/api/account/logout";
     await fetch(endpoint, { method: "POST" });
@@ -298,7 +323,7 @@ export default function AccountPage() {
       <div className="commerce-shell">
         <div className="commerce-page-head">
           <div><Link className="commerce-back" href="/">← В магазин</Link><p className="eyebrow">Личный кабинет</p><h1>Здравствуйте, {customer.displayName}</h1><p className="commerce-muted">{customer.email}{customer.phone ? " · " + customer.phone : ""}</p></div>
-          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a>{process.env.NEXT_PUBLIC_MAX_MINI_APP_URL && <a className="commerce-quiet-button" href={process.env.NEXT_PUBLIC_MAX_MINI_APP_URL}>Подключить MAX</a>}<button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
+          <div className="commerce-actions"><a className="commerce-quiet-button" href="/api/account/social/telegram/start">Подключить Telegram</a><a className="commerce-quiet-button" href="/api/account/social/vk/start">Подключить VK ID</a>{process.env.NEXT_PUBLIC_MAX_MINI_APP_URL && <button className="commerce-quiet-button" type="button" disabled={linkingMax} onClick={startMaxLink}>{linkingMax ? "Создаём ссылку…" : "Подключить MAX"}</button>}<button className="commerce-quiet-button" onClick={logout}>Выйти</button></div>
         </div>
         <section className="commerce-panel">
           {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
