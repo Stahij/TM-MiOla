@@ -83,9 +83,21 @@ model CustomerUser {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   sessions CustomerSession[]
+  passwordResetTokens CustomerPasswordResetToken[]
   addresses CustomerAddress[]
   cart Cart?
   orders CustomerOrder[]
+}
+model CustomerPasswordResetToken {
+  id String @id @default(cuid())
+  customerId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  customer CustomerUser @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@index([customerId, expiresAt])
+  @@index([expiresAt])
 }
 model CustomerSession {
   id String @id @default(cuid())

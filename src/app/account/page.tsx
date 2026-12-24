@@ -223,6 +223,7 @@ export default function AccountPage() {
                 <label>Пароль<input type="password" required minLength={1} maxLength={200} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></label>
                 {error && <p className="commerce-error" role="alert">{error}</p>}
                 <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
+                <Link className="commerce-back" href="/account/forgot-password">Забыли пароль?</Link>
                 <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
               </form>
             )}
