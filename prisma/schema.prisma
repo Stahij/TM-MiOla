@@ -273,3 +273,29 @@ model OrderPayment {
 
   @@index([orderId, createdAt])
 }
+
+
+enum StudioAssetStatus {
+  ORIGINAL_UPLOADED
+  MASK_SAVED
+  READY
+}
+
+model StudioAsset {
+  id               String           @id @default(cuid())
+  name             String
+  originalFileName String
+  originalMimeType String
+  originalKey      String           @unique
+  maskKey          String?
+  previewKey       String?
+  sizeBytes        Int
+  sourceWidth      Int
+  sourceHeight     Int
+  status           StudioAssetStatus @default(ORIGINAL_UPLOADED)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}

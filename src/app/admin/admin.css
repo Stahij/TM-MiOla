@@ -192,3 +192,7 @@
   .admin-product{grid-template-columns:minmax(0,1fr) 112px;gap:8px}
   .admin-product small{font-size:10px}
 }
+
+.admin-header-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.admin-header-links .admin-store-link{white-space:nowrap}
+@media(max-width:760px){.admin-header-links{width:100%;justify-content:space-between}}
