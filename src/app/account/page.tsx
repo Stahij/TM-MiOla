@@ -96,6 +96,9 @@ export default function AccountPage() {
       "vk-link-required": "Сначала войдите или зарегистрируйтесь по email, затем подключите VK ID в личном кабинете.",
       "vk-linked": "VK ID успешно подключён к вашему аккаунту.",
       "vk-signed-in": "Вход через VK ID выполнен.",
+      "max-unavailable": "Вход через MAX пока не настроен. Используйте другой способ входа.",
+      "max-failed": "Не удалось подтвердить вход через MAX. Повторите попытку.",
+      "max-link-required": "Этот профиль MAX ещё не привязан. Войдите по email и подключите MAX в личном кабинете.",
     };
     if (result && messages[result]) setSocialMessage(messages[result]);
   }, []);
@@ -191,6 +194,22 @@ export default function AccountPage() {
     }
   }
 
+  function startMaxSignIn() {
+    const configuredUrl = process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK;
+    if (!configuredUrl) {
+      setSocialMessage("Вход через MAX пока не настроен.");
+      return;
+    }
+    try {
+      const target = new URL(configuredUrl);
+      target.pathname = target.pathname.replace(/\\/$/, "");
+      target.searchParams.delete("startapp");
+      window.location.assign(target.toString());
+    } catch {
+      setSocialMessage("Некорректная ссылка мини-приложения MAX. Обратитесь к владельцу магазина.");
+    }
+  }
+
   async function startMaxLink() {
     const configuredUrl = process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK;
     if (!configuredUrl) {
@@ -260,6 +279,7 @@ export default function AccountPage() {
                 <button className="commerce-primary">Продолжить</button>
                 <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Продолжить с Telegram</a>
                 <a className="commerce-quiet-button" href="/api/account/social/vk/start">Продолжить с VK ID</a>
+                {process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK && <button type="button" className="commerce-quiet-button" onClick={startMaxSignIn}>Продолжить с MAX</button>}
                 {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <button type="button" className="commerce-quiet-button" onClick={() => { setStep("register"); setError(""); setIdentifier(""); }}>Создать аккаунт покупателя</button>
               </form>
@@ -273,6 +293,7 @@ export default function AccountPage() {
                 <button className="commerce-primary" disabled={busy}>{busy ? "Проверяем…" : "Войти"}</button>
                 <a className="commerce-quiet-button" href="/api/account/social/telegram/start">Войти через Telegram</a>
                 <a className="commerce-quiet-button" href="/api/account/social/vk/start">Войти через VK ID</a>
+                {process.env.NEXT_PUBLIC_MAX_BOT_DEEPLINK && <button type="button" className="commerce-quiet-button" onClick={startMaxSignIn}>Войти через MAX</button>}
                 {socialMessage && <p className="commerce-muted" role="status">{socialMessage}</p>}
                 <Link className="commerce-back" href="/account/forgot-password">Забыли пароль?</Link>
                 <button type="button" className="commerce-quiet-button" onClick={resetAuth}>Назад</button>
