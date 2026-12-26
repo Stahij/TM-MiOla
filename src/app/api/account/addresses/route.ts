@@ -1,3 +1,4 @@
+import { hasSameOriginRequest } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -27,6 +28,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const session = await getCustomerSession();
   if (!session) return NextResponse.json({ error: "Требуется вход." }, { status: 401 });
   const parsed = addressInput.safeParse(await request.json().catch(() => null));

@@ -1,3 +1,4 @@
+import { hasSameOriginRequest } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,7 @@ type Context = { params: Promise<{ itemId: string }> };
 const quantityInput = z.object({ quantity: z.number().int().min(1).max(50) });
 
 export async function PATCH(request: Request, context: Context) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const session = await getCustomerSession();
   const cart = await getOrCreateCart(session?.customerId);
   const { itemId } = await context.params;
@@ -31,7 +33,8 @@ export async function PATCH(request: Request, context: Context) {
   return NextResponse.json({ item: updated });
 }
 
-export async function DELETE(_request: Request, context: Context) {
+export async function DELETE(request: Request, context: Context) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const session = await getCustomerSession();
   const cart = await getOrCreateCart(session?.customerId);
   const { itemId } = await context.params;

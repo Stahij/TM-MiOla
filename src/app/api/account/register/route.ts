@@ -1,3 +1,4 @@
+import { hasSameOriginRequest } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -13,6 +14,7 @@ const input = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!hasSameOriginRequest(request)) return NextResponse.json({ error: "Недопустимый источник запроса." }, { status: 403 });
   const parsed = input.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Проверьте email, имя и пароль. Пароль должен содержать не менее 12 символов." }, { status: 400 });
