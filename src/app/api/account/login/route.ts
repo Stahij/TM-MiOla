@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { createCustomerSession } from "@/lib/customer-session";
 import { getOrCreateCart } from "@/lib/cart";
+import { recordCustomerLoginFailure } from "@/lib/login-throttle";
 import { hasSameOriginRequest } from "@/lib/request-security";
 
 const input = z.object({
@@ -12,9 +13,6 @@ const input = z.object({
   password: z.string().min(1).max(200),
 });
 
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_FAILURES = 5;
-const LOCK_MS = 15 * 60 * 1000;
 
 function throttleKey(identifier: string, request: Request): string {
   const ip = request.headers.get("cf-connecting-ip")
@@ -27,26 +25,6 @@ function phoneCandidates(value: string): string[] {
   const digits = value.replace(/\D/g, "");
   if (digits.length < 7 || digits.length > 15) return [];
   return Array.from(new Set([value, digits, "+" + digits]));
-}
-
-async function recordFailure(key: string, now: Date) {
-  const current = await prisma.adminLoginThrottle.findUnique({ where: { key } });
-  if (!current || now.getTime() - current.windowStartedAt.getTime() >= WINDOW_MS) {
-    await prisma.adminLoginThrottle.upsert({
-      where: { key },
-      create: { key, attempts: 1, windowStartedAt: now },
-      update: { attempts: 1, windowStartedAt: now, lockedUntil: null },
-    });
-    return;
-  }
-  const attempts = current.attempts + 1;
-  await prisma.adminLoginThrottle.update({
-    where: { key },
-    data: {
-      attempts,
-      lockedUntil: attempts >= MAX_FAILURES ? new Date(now.getTime() + LOCK_MS) : null,
-    },
-  });
 }
 
 export async function POST(request: Request) {
@@ -86,7 +64,7 @@ export async function POST(request: Request) {
     account && account.status === "ACTIVE" && await bcrypt.compare(parsed.data.password, account.passwordHash),
   );
   if (!account || !passwordValid) {
-    await recordFailure(key, now);
+    await recordCustomerLoginFailure(key, now);
     return NextResponse.json({ error: "Неверный email/телефон или пароль." }, {
       status: 401,
       headers: { "Cache-Control": "no-store" },
