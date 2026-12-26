@@ -105,7 +105,7 @@ export async function POST(request: Request) {
   }
 
   if (policy.requireTotp && (!staff.totp?.enabledAt || !staff.totp.encryptedSecret)) {
-    await recordFailure(key, now);
+    await recordStaffLoginFailure(key, now);
     await audit(staff.id, "STAFF_LOGIN", "TOTP_NOT_ENROLLED", request);
     return NextResponse.json(
       { error: "Для этой учётной записи не настроен Яндекс Ключ. Обратитесь к владельцу.", code: "TOTP_ENROLLMENT_REQUIRED" },
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   }
 
   if (!totpValid) {
-    await recordFailure(key, now);
+    await recordStaffLoginFailure(key, now);
     await audit(staff.id, "STAFF_LOGIN", "FAILURE", request);
     return NextResponse.json(
       { error: "Неверные данные для входа или доступ временно ограничен." },
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       data: { lastAcceptedStep: BigInt(acceptedStep) },
     });
     if (consumed.count !== 1) {
-      await recordFailure(key, now);
+      await recordStaffLoginFailure(key, now);
       await audit(staff.id, "STAFF_LOGIN", "TOTP_REPLAY", request);
       return NextResponse.json(
         { error: "Код уже использован. Получите новый код в приложении.", },
