@@ -7,6 +7,7 @@ import { hasSameOriginRequest } from "@/lib/request-security";
 import { resolveStaffAuthPolicy } from "@/lib/staff-auth-policy";
 import { createStaffSession } from "@/lib/staff-session";
 import { decryptTotpSecret, verifyTotp } from "@/lib/staff-auth-crypto";
+import { recordStaffLoginFailure } from "@/lib/login-throttle";
 
 const input = z.object({
   login: z.string().regex(/^\d{4}$/),
@@ -14,35 +15,12 @@ const input = z.object({
   totp: z.string().regex(/^\d{6}$/).optional(),
 });
 
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_FAILURES = 5;
-const LOCK_MS = 15 * 60 * 1000;
 
 function throttleKey(login: string, request: Request): string {
   const ip = request.headers.get("cf-connecting-ip")
     || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
     || "unknown";
   return createHash("sha256").update(login + "|" + ip).digest("hex");
-}
-
-async function recordFailure(key: string, now: Date): Promise<void> {
-  const current = await prisma.staffLoginThrottle.findUnique({ where: { key } });
-  if (!current || now.getTime() - current.windowStartedAt.getTime() >= WINDOW_MS) {
-    await prisma.staffLoginThrottle.upsert({
-      where: { key },
-      create: { key, attempts: 1, windowStartedAt: now },
-      update: { attempts: 1, windowStartedAt: now, lockedUntil: null },
-    });
-    return;
-  }
-  const attempts = current.attempts + 1;
-  await prisma.staffLoginThrottle.update({
-    where: { key },
-    data: {
-      attempts,
-      lockedUntil: attempts >= MAX_FAILURES ? new Date(now.getTime() + LOCK_MS) : null,
-    },
-  });
 }
 
 async function audit(staffId: string | null, action: string, outcome: string, request: Request) {
@@ -118,7 +96,7 @@ export async function POST(request: Request) {
   }
 
   if (!staff || !active || !pinValid) {
-    await recordFailure(key, now);
+    await recordStaffLoginFailure(key, now);
     await audit(staff?.id ?? null, "STAFF_LOGIN", "FAILURE", request);
     return NextResponse.json(
       { error: "Неверные данные для входа или доступ временно ограничен." },
